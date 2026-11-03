@@ -1,5 +1,8 @@
 # MusicBrainz HTML crawler (Java 17+)
 
+Konzultácia 3 (Spark, EN wiki dump, REGEX a join): pozri [SPARK-README.md](SPARK-README.md)
+pre vysvetlenie a spustenie a [CONSULTATION-11-11.md](CONSULTATION-11-11.md) pre report.
+
 Uses Playwright Chromium to load HTML, follows a bounded BFS through release-group,
 release and artist pages, and saves rendered HTML and TSV files. No SQL database.
 `html/*.html` contains the browser DOM serialized as UTF-8, not original HTTP bytes.

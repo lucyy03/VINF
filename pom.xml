@@ -15,4 +15,16 @@
       <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.6.3</version></plugin>
     </plugins>
   </build>
+  <profiles>
+    <profile>
+      <id>spark</id>
+      <dependencies>
+        <dependency><groupId>org.apache.spark</groupId><artifactId>spark-core_2.12</artifactId><version>3.5.8</version><scope>provided</scope></dependency>
+      </dependencies>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+        <configuration><includes combine.self="override"><include>*.java</include><include>spark/*.java</include></includes></configuration>
+      </plugin></plugins></build>
+    </profile>
+  </profiles>
 </project>

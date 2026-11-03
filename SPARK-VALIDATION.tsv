@@ -1,0 +1,11 @@
+check	result	evidence
+WikiRegexChecks	PASS	24 fixed expectations; target/spark-final-checks.log
+WikiInputChecks	PASS	Plain XML, concatenated bz2, truncation and page size limit; target/spark-final-checks.log
+LocalSparkSmoke	PASS	20 entities, 2 canonical joined wiki IDs, redirect, left join; spark-output/smoke-20261031-114246-188
+TwoWorkerSparkSmoke	PASS	2 executors; app-20261031103751-0000; 20 entities, 2 joined synthetic wiki IDs; spark-output/smoke-cluster
+PortableRegexChecks	PASS	20 saved HTML fixtures; 996 fixed expected values
+IndexChecks	PASS	TF, DF, both IDFs, cosine, AND/OR, Unicode and index persistence
+SparkEntitiesVsOriginal	PASS	9813 distinct entity rows identical to original sequential REGEX output
+SparkReleaseEventsVsOriginal	PASS	3513 distinct release-event rows identical to original sequential REGEX output
+FullRealWikiPipeline	PASS	9813 MusicBrainz entities; 110173 wiki pages; 17 unique joined wiki IDs; 551 unresolved titles
+StagedFullPipeline	PASS	Second complete real run; all metrics except elapsed time and all 17 joined evidence rows identical

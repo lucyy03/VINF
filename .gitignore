@@ -4,5 +4,8 @@ target/
 crawler-output/
 index-output/
 *.class
+wiki-input/
+spark-output/
 /CONSULTATION-28-10.md
 /LONG-RUN.md
+/SPARK-README.md

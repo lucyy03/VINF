@@ -166,7 +166,7 @@ public class MusicBrainzRegexExtractor {
             .replaceAll("(?is)<[^>]+>", ""))
             .replaceAll("[\\s\\p{Z}]+", " ").strip();
     }
-    private static String decode(String input) {
+    static String decode(String input) {
         var matcher = ENTITIES.matcher(input); StringBuilder out = new StringBuilder();
         while (matcher.find()) {
             String key = matcher.group(1), value = NAMED.get(key);

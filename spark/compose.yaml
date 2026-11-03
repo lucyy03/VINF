@@ -1,0 +1,30 @@
+name: musicbrainz-spark
+x-node: &node
+  image: musicbrainz-spark:3.5.8-java17
+  user: "0"
+  volumes:
+    - type: bind
+      source: ..
+      target: /work
+      read_only: true
+    - type: bind
+      source: ../spark-output
+      target: /results
+services:
+  master:
+    <<: *node
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command: ["org.apache.spark.deploy.master.Master", "--host", "master", "--port", "7077"]
+  worker-a:
+    <<: *node
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command: ["org.apache.spark.deploy.worker.Worker", "--cores", "1", "--memory", "1g", "spark://master:7077"]
+    depends_on: [master]
+  worker-b:
+    <<: *node
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command: ["org.apache.spark.deploy.worker.Worker", "--cores", "1", "--memory", "1g", "spark://master:7077"]
+    depends_on: [master]
+  driver:
+    <<: *node
+    profiles: [submit]
