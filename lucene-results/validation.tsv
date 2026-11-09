@@ -1,0 +1,20 @@
+check	result	evidence
+Java17Build	PASS	Maven spark profile; Java 17 bytecode; direct Lucene 9.12.0
+OfflineRegressionSuite	PASS	CrawlerSafety, Breadth, Pagination, Extension, Statistics, Index, Lucene, PortableRegex; target/c4-offline-tests.log
+JavaLuceneChecks	PASS	40 assertions: adapter, real index, Boolean/Phrase/Fuzzy/Range, MLT profiles and filters, invalid inputs and metrics
+PortableRegexChecks	PASS	20 portable final-corpus HTML fixtures; 996 fixed extracted values
+WikiRegexChecks	PASS	32 expectations: genres, members, instruments, website, namespace, XML escaping, nonmusic exclusion
+WikiInputChecks	PASS	Plain and concatenated bzip2 records; truncated page and memory bound; target/c4-wiki-input-checks.log
+WikiXmlChecks	PASS	Real spark-xml schema; escaped XML text; namespace exclusion; corrupt numeric identity rejection
+FinalSparkSuite	PASS	All Spark checks passed; smoke-20261109-185230-899; 20 entities, 4 namespace0 pages, 2 relevant pages; XML, REGEX and InputFormat checks
+OfficialDumpVerification	PASS	2 stored official shards; SHA-1, SHA-256 and byte lengths match recorded manifest
+RealSparkXmlPipeline	PASS	COMPLETE; 9813 entities; 110173 main-namespace pages; 2109 relevant; 17 canonical joined wiki IDs; 22 XML input partitions; local[2]
+RealJavaIndex	PASS	COMPLETE; 9813 documents; schema version 2; 17 wiki documents; 17 canonical IDs; source consultation4-xml-real
+InputFingerprint	PASS	LuceneEvaluation verified index inputs.tsv against actual completed Spark TSV SHA-256
+PairedEvaluation	PASS	12 questions and 13 target qrels; classic, smooth, bm25_base, bm25_wiki, bm25_music
+OriginalApplication	PASS	Separate album_fields/classic application; all 7 original music query targets at rank 1
+SimilarityEvaluation	PASS	4 seeds and 9 curated targets; seed excluded, artist-only, stored shared features; separate results and limitations
+FinalCliIntegration	PASS	MusicBrainzSearch backend: Thom Yorke members query returns Radiohead; artist similarity returns results
+FinalCliQueries	PASS	Numeric release-year range, fuzzy Computre, Boolean artist/name and empty negative AND; example TSV files
+PowerShellHelper	PASS	Actual phrase search via run-lucene.ps1; OK Computer returned; target/c4-cli-phrase.log
+JavaReports	PASS	SparkReport generated completed real and synthetic reports; LuceneReport refreshed measured wiki tables

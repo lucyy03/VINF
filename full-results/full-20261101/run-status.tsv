@@ -1,0 +1,6 @@
+time_utc	stage	state	detail
+2026-11-09T18:48:54.4847999Z	build	RUNNING	Java17 Spark profile and frozen application classes
+2026-11-09T18:49:25.6221474Z	download	RUNNING	ALL 71 XML shards; pinned snapshot; no pilot subset
+2026-11-09T19:06:27.1203669Z	build	UPDATE	Pending runner replaced before full scan; final snapshot certificate and date extraction included
+2026-11-09T19:06:28.0460557Z	build	RUNNING	Java17 Spark profile and frozen application classes
+2026-11-09T19:07:05.6551617Z	download	RUNNING	ALL 71 XML shards; pinned snapshot; no pilot subset

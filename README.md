@@ -1,5 +1,17 @@
 # MusicBrainz HTML crawler (Java 17+)
 
+Celý druhý diel projektu (úplný EN wiki snapshot, Spark Column regexy, Java Lucene
+a evaluácia): [FULL-PROJECT.md](FULL-PROJECT.md). Spúšťa sa `run-full-project.ps1`;
+stav veľkého behu je v `full-results/full-20261101/run-status.tsv`.
+
+Konzultácia 4 (Java Lucene): [spustenie a CLI](LUCENE-README.md),
+[report na wiki](CONSULTATION-25-11.md). Nový backend sa zapína
+`MusicBrainzSearch --backend lucene`; pôvodný index zostáva dostupný.
+Lucene ponúka vážené textové polia, filtre typu a roku, Phrase/Fuzzy/Boolean
+dopyty a `--similar` s vysvetlenou žánrovou podobnosťou interpretov.
+Spark číta oficiálny XML dump cez schému spark-xml, ukladá relevantné hudobné
+články a konfiguráciu má priamo v Java triede `MusicBrainzSparkSettings`.
+
 Konzultácia 3 (Spark, EN wiki dump, REGEX a join): pozri [SPARK-README.md](SPARK-README.md)
 pre vysvetlenie a spustenie a [CONSULTATION-11-11.md](CONSULTATION-11-11.md) pre report.
 

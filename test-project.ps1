@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
     # Default checks are self-contained. Corpus checks require separately stored crawl data.
-    $checks = @('CrawlerSafetyChecks', 'BreadthChecks', 'PaginationChecks', 'ExtensionChecks', 'StatisticsChecks', 'IndexChecks', 'PortableRegexChecks')
+    $checks = @('CrawlerSafetyChecks', 'BreadthChecks', 'PaginationChecks', 'ExtensionChecks', 'StatisticsChecks', 'IndexChecks', 'LuceneChecks', 'FullProjectChecks', 'PortableRegexChecks')
     if ($Corpus) { $checks += @('CrawlerChecks', 'RegexExtractorChecks', 'DetailsChecks', 'AlbumChecks', 'PipelineChecks', 'SavedGraphChecks') }
     if ($FinalCorpus) { $checks += 'FinalCorpusChecks' }
     if ($Long) { $checks += 'LongRunChecks' }

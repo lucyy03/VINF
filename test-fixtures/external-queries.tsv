@@ -1,0 +1,6 @@
+query_id	query	expected_url
+homework	Daft Punk Homework	https://musicbrainz.org/release-group/00054665-89fa-33d5-a8f0-1728ea8c32c3
+discovery	Daft Punk Discovery	https://musicbrainz.org/release-group/48117b90-a16e-34ca-a514-19c702df1158
+nina	Nina Simone Little Girl Blue	https://musicbrainz.org/release-group/19ca48c1-af98-3000-bc9a-97ef5fa3e3be
+metallica	Metallica Master of Puppets	https://musicbrainz.org/release-group/3d00fb45-f8ab-3436-a8e1-b4bfc4d66913
+radiohead	Radiohead OK Computer	https://musicbrainz.org/release-group/b1392450-e666-3926-a536-22c65f834433

@@ -1,0 +1,12 @@
+metric	value
+documents	9813
+lucene_version	9.12.0
+backend	java-lucene
+schema_version	2
+artist_similarity	MoreLikeThis genre features; BM25; artist-only; seed excluded
+wiki_documents	17
+unique_wiki_ids	17
+index_ms	9290.9914
+spark_source	spark-output\consultation4-xml-real
+analyzer	StandardAnalyzer
+similarity	BM25 k1=1.2 b=0.75

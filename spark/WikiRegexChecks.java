@@ -32,6 +32,12 @@ public class WikiRegexChecks {
         equal("&lt;",WikiRegex.xml("&amp;lt;"));
         equal("A & B",WikiRegex.extract(page("A &amp; B","0","Text")).title());
         equal("",WikiRegex.extract(page("Blank","0","")).summary());
+        var band=WikiRegex.extract(page("Band","0","{{Infobox musical artist\n|genre={{flatlist|class=nowraplinks|\n* [[Art rock]]\n* [[Alternative rock]]\n}}\n|current_members=[[Alice]]\n|past_members=[[Bob]]\n|instruments=[[Guitar]]\n|website={{URL|example.org}}\n}}\n[[Category:English rock groups]]"));
+        equal(List.of("Art rock","Alternative rock"),Arrays.stream(band.genres().split(";")).map(String::strip).toList());equal("Alice",band.members());
+        equal("Bob",band.pastMembers());equal("Guitar",band.instruments());equal("https://example.org",band.website());
+        equal(true,WikiRegex.musical(band));
+        equal(false,WikiRegex.musical(WikiRegex.extract(page("Unrelated","0","A town. [[Category:Towns]]"))));
+        equal(false,WikiRegex.musical(WikiRegex.extract(page("Film","0","{{Infobox film\n|genre=Drama\n}}\n[[Category:American films]]"))));
         boolean failed=false;try {WikiRegex.extract("<page><title>Bad</title></page>");}catch(IllegalArgumentException e){failed=true;}
         equal(true,failed);
         System.out.println("WikiRegexChecks: "+checks+" fixed expectations passed");

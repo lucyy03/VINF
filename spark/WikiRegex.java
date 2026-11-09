@@ -10,8 +10,14 @@ import java.util.regex.*;
 public final class WikiRegex {
     public record Page(String id, String title, String redirect, String genres, String origin,
                        String active, String labels, String artists, String released,
-                       String categories, String summary) implements Serializable {
-        public String tsv() { return row(id,title,redirect,genres,origin,active,labels,artists,released,categories,summary); }
+                       String categories, String summary, String members, String pastMembers,
+                       String instruments, String website, boolean music) implements Serializable {
+        public Page(String id,String title,String redirect,String genres,String origin,String active,String labels,String artists,String released,String categories,String summary,String members,String pastMembers,String instruments,String website) {
+            this(id,title,redirect,genres,origin,active,labels,artists,released,categories,summary,members,pastMembers,instruments,website,
+                (!genres.isBlank()&&(!active.isBlank()||!artists.isBlank()||!members.isBlank()||!labels.isBlank()||!instruments.isBlank()))
+                ||Pattern.compile("(?i)\\b(?:musical groups|rock groups|music groups|musicians|singers|bands|albums|composers|rappers|record producers)\\b").matcher(categories).find());
+        }
+        public String tsv() { return row(id,title,redirect,genres,origin,active,labels,artists,released,categories,summary,members,pastMembers,instruments,website); }
     }
     static String group(String regex, String text) {
         var m = Pattern.compile(regex).matcher(text); return m.find() ? m.group(1) : "";
@@ -41,10 +47,13 @@ public final class WikiRegex {
         s = s.replaceAll("(?i)\\[\\[(?:File|Image):[^\\n]*?\\]\\]", "");
         s = s.replaceAll("\\[\\[([^]\\n|]+)\\|([^]\\n]+)\\]\\]", "$2").replaceAll("\\[\\[([^]\\n]+)\\]\\]", "$1");
         s = s.replaceAll("(?i)\\{\\{(?:flatlist|ubl|plainlist|hlist)\\s*\\|", "");
+        s = s.replaceAll("(?i)\\bclass\\s*=\\s*(?:\"[^\"]*\"|[\\w-]+)\\s*\\|", " ")
+            .replaceAll("(?m)^\\s*\\*+\\s*", "; ").replace('|',';');
         // A bounded regex cleanup, not a complete recursive template interpreter.
         for (int i=0;i<5;i++) s=s.replaceAll("\\{\\{[^{}]*}}", " ");
         return s.replaceAll("(?is)<[^>]*>", " ").replaceAll("'{2,5}", "")
-            .replaceAll("[{}]", " ").replaceAll("[\\s\\p{Z}]+", " ").strip();
+            .replaceAll("[{}]", " ").replaceAll("[\\s\\p{Z}]+", " ").strip()
+            .replaceAll("^(?:;\\s*)+|(?:;\\s*)+$", "");
     }
     static String field(String text, String name) {
         return clean(group("(?ims)^\\s*\\|\\s*(?:"+name+")\\s*=\\s*(.*?)(?=^\\s*\\|\\s*[\\w ]+\\s*=|^}}|\\z)",text));
@@ -61,6 +70,11 @@ public final class WikiRegex {
         var textMatch=Pattern.compile("(?s)<text\\b[^>]*>(.*?)</text\\s*>|<text\\b[^>]*/>").matcher(page);
         if (!textMatch.find()) throw new IllegalArgumentException("Missing wiki text: "+id);
         String text=xml(textMatch.group(1)==null?"":textMatch.group(1));
+        return extractContent(id,title,redirect,text);
+    }
+    /** Already decoded XML values (spark-xml), with REGEX wikitext extraction. */
+    public static Page extractContent(String id,String title,String redirect,String text) {
+        redirect=redirect==null?"":key(redirect.split("#",2)[0]);
         Set<String> cats=new TreeSet<>();
         var cm=Pattern.compile("(?i)\\[\\[Category:([^]\\n|]+)(?:\\|[^]\\n]*)?\\]\\]").matcher(text);
         while(cm.find()) cats.add(cm.group(1).strip());
@@ -71,7 +85,19 @@ public final class WikiRegex {
         if(lead.length()>2000) lead=lead.substring(0,2000);
         return new Page(id,key(title),redirect,field(text,"genre"),field(text,"origin|birth_place"),
             field(text,"years_active"),field(text,"label"),field(text,"artist|associated_acts"),
-            field(text,"released"),String.join(";",cats),lead);
+            field(text,"released"),String.join(";",cats),lead,field(text,"current_members"),
+            field(text,"past_members"),field(text,"instruments|instrument"),website(text));
+    }
+    static String website(String text) {
+        String value=group("(?im)^\\s*\\|\\s*website\\s*=\\s*([^\\n]*)",text);
+        String url=group("(?i)(https?://[^\\s<>\\[\\]{}|]+)",value);
+        if(!url.isEmpty())return url;
+        String domain=group("(?i)\\{\\{(?:url|official website)\\s*\\|\\s*(?:1=)?([^}|\\s]+)",value);
+        return domain.matches("[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(?:/[^\\s]*)?")?"https://"+domain:"";
+    }
+    /** Domain selection, not a claim to interpret every Wikipedia template. */
+    public static boolean musical(Page page) {
+        return page.music();
     }
     public static String row(String... cells) {
         return String.join("\t",Arrays.stream(cells).map(s->s.replaceAll("[\\t\\r\\n]"," ")).toList());

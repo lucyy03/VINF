@@ -8,12 +8,13 @@ import org.apache.spark.SparkConf;
 import org.apache.spark.api.java.*;
 import org.apache.spark.storage.StorageLevel;
 import org.apache.spark.util.SerializableConfiguration;
+import org.apache.spark.sql.SparkSession;
 import scala.Tuple2;
 
-/** RDD-only pipeline: distributed HTML extraction, streaming wiki extraction and keyed joins. */
+/** XML envelope via spark-xml; REGEX content extraction and distributed RDD joins. */
 public class MusicBrainzSpark {
     static final String ENTITY_HEADER="page_id\tsource_url\tentity_type\tmbid\tname\tartist_credit\tartist_mbids\tmusicbrainz_type\tbarcode\tformat\tlength\tstatus\tlanguage\tscript\tarea\tartist_begin_date\tgenres";
-    static final String WIKI_HEADER="wiki_id\twiki_title\tredirect\twiki_genres\twiki_origin\twiki_years_active\twiki_labels\twiki_artists\twiki_released\twiki_categories\twiki_summary";
+    static final String WIKI_HEADER="wiki_id\twiki_title\tredirect\twiki_genres\twiki_origin\twiki_years_active\twiki_labels\twiki_artists\twiki_released\twiki_categories\twiki_summary\twiki_current_members\twiki_past_members\twiki_instruments\twiki_website";
     record Bundle(String id,String url,String entity,List<String> links,List<String> events,String error) implements Serializable {}
     static Bundle extract(String line,String root,Configuration conf) throws IOException {
         String[] r=line.split("\t",-1);
@@ -41,10 +42,13 @@ public class MusicBrainzSpark {
         Path p=new Path(output,name);try(var stream=p.getFileSystem(c).create(p,false)) {stream.write(value.getBytes(StandardCharsets.UTF_8));}
     }
     public static void main(String[] args) throws Exception {
-        if(args.length!=4) throw new IllegalArgumentException("Usage: MusicBrainzSpark <crawl-uri> <wiki-shards-glob> <new-output-uri> <partitions>");
-        String root=args[0],wikiInput=args[1],out=args[2]; int parts=Integer.parseInt(args[3]);
+        if(args.length<3||args.length>6) throw new IllegalArgumentException("Usage: MusicBrainzSpark <crawl-uri> <wiki-shards-glob> <new-output-uri> [partitions] [xml|regex] [full-download-manifest-uri]");
+        String root=args[0],wikiInput=args[1],out=args[2];
+        int parts=args.length>=4&&!args[3].equals("default")?Integer.parseInt(args[3]):MusicBrainzSparkSettings.PARTITIONS;
+        String reader=args.length>=5?args[4]:MusicBrainzSparkSettings.WIKI_READER;
+        if(!List.of("xml","regex").contains(reader))throw new IllegalArgumentException("wiki reader must be xml or regex");
         if(parts<1)throw new IllegalArgumentException("partitions must be positive");
-        SparkConf conf=new SparkConf().setAppName("MusicBrainz + English Wikipedia REGEX join");
+        SparkConf conf=MusicBrainzSparkSettings.configuration();
         try(JavaSparkContext sc=new JavaSparkContext(conf)) {
             sc.setLogLevel("WARN");
             Configuration hc=sc.hadoopConfiguration(); Path output=new Path(out);
@@ -62,6 +66,21 @@ public class MusicBrainzSpark {
                 inputs.append(WikiRegex.row(status.getPath().toString(),Long.toString(status.getLen()),Long.toString(status.getModificationTime()))).append('\n');
             }
             write(hc,out,"wiki_inputs.tsv",inputs.toString());
+            boolean full=args.length==6;
+            String fullSnapshot="partial-or-fixture";
+            if(full) {
+                Path manifestPath=new Path(args[5]);String manifest;
+                try(var input=manifestPath.getFileSystem(hc).open(manifestPath)){manifest=new String(input.readAllBytes(),StandardCharsets.UTF_8);}
+                Path marker=new Path(manifestPath.getParent(),"FULL-DUMP-COMPLETE");
+                if(!marker.getFileSystem(hc).exists(marker))throw new IOException("Full download is not COMPLETE");
+                String certificate;
+                try(var input=marker.getFileSystem(hc).open(marker)){certificate=new String(input.readAllBytes(),StandardCharsets.UTF_8);}
+                Map<String,Long> actual=new TreeMap<>();
+                for(var status:wikiStatuses)actual.put(status.getPath().getName(),status.getLen());
+                fullSnapshot=FullDumpManifest.verify(manifest,certificate,actual);
+                write(hc,out,"full-download-manifest.tsv",manifest);
+                write(hc,out,"full-snapshot.tsv",certificate);
+            }
             var serialConf=new SerializableConfiguration(hc);
             JavaRDD<String> metadata=sc.textFile(new Path(root,"pages.tsv").toString(),parts);
             if(!metadata.first().equals("id\turl\tdepth\tstatus\tcontent_type\thtml_file"))throw new IOException("Unexpected pages.tsv header");
@@ -76,14 +95,21 @@ public class MusicBrainzSpark {
             save(entities.map(Bundle::entity),out,"entities");
             save(entities.flatMap(b->b.events().iterator()),out,"release_events");
             // The dump reader streams page records inside executors; nothing loads the dump on the driver.
-            var rawWiki=sc.newAPIHadoopFile(wikiInput,WikiPageInputFormat.class,LongWritable.class,Text.class,hc);
-            JavaRDD<WikiRegex.Page> pages=rawWiki.map(t->WikiRegex.extract(t._2.toString()))
-                .filter(Objects::nonNull).persist(StorageLevel.DISK_ONLY());
+            JavaRDD<WikiRegex.Page> pages;
+            if(reader.equals("xml")) {
+                SparkSession session=SparkSession.builder().sparkContext(sc.sc()).getOrCreate();
+                var requested=entities.flatMap(b->b.links().stream().map(WikiRegex::urlKey).filter(k->!k.isEmpty()).iterator()).distinct(parts).collect();
+                pages=WikiXmlReader.read(session,wikiInput,requested);
+            } else {
+                pages=sc.newAPIHadoopFile(wikiInput,WikiPageInputFormat.class,LongWritable.class,Text.class,hc)
+                    .map(t->WikiRegex.extract(t._2.toString())).filter(Objects::nonNull);
+            }
+            pages=pages.persist(StorageLevel.DISK_ONLY());
+            int wikiPartitions=pages.getNumPartitions();
             long wikiCount=pages.count();
             if(pages.map(WikiRegex.Page::title).distinct(parts).count()!=wikiCount
                 || pages.map(WikiRegex.Page::id).distinct(parts).count()!=wikiCount)
                 throw new IOException("Overlapping wiki shards / duplicate wiki titles or IDs");
-            save(pages.map(WikiRegex.Page::tsv),out,"wiki_pages");
             JavaPairRDD<String,WikiRegex.Page> articles=pages.filter(p->p.redirect().isEmpty())
                 .mapToPair(p->new Tuple2<>(p.title(),p));
             JavaPairRDD<String,String> redirects=pages.filter(p->!p.redirect().isEmpty())
@@ -126,27 +152,45 @@ public class MusicBrainzSpark {
             long matchedEntities=joined.map(l->l.split("\t",-1)[0]).distinct(parts).count();
             var pairRows=joined.map(l->{String[] r=l.split("\t",-1);return r[0]+"\t"+r[3];}).distinct(parts);
             long pairs=pairRows.count();save(pairRows,out,"joined_pairs");
+            // Read the dump to select music pages; persist neither arbitrary articles nor unrelated redirects.
+            var matchedWikiIds=joined.mapToPair(l->new Tuple2<>(l.split("\t",-1)[3],true)).distinct(parts);
+            JavaRDD<WikiRegex.Page> relevant=pages.filter(WikiRegex::musical)
+                .union(pages.mapToPair(p->new Tuple2<>(p.id(),p)).join(matchedWikiIds,parts).map(t->t._2._1))
+                .distinct(parts).persist(StorageLevel.DISK_ONLY());
+            long relevantCount=relevant.count();
+            save(relevant.map(WikiRegex.Page::tsv),out,"wiki_pages");
+            // Map(term -> 1), shuffle and reduceByKey(sum): concrete MapReduce aggregate.
+            save(relevant.flatMapToPair(p->Arrays.stream(p.genres().split("[;,]"))
+                .map(String::strip).filter(s->!s.isBlank()).distinct().map(g->new Tuple2<>(g.toLowerCase(Locale.ROOT),1L)).iterator())
+                .reduceByKey(Long::sum,parts).map(t->WikiRegex.row(t._1,Long.toString(t._2))),out,"wiki_genre_counts");
             save(unresolved,out,"unresolved_links");
             JavaPairRDD<String,String> enrichment=joined.mapToPair(l->{int tab=l.indexOf('\t');return new Tuple2<>(l.substring(0,tab),l.substring(tab+1));});
             // Left join keeps entities with no wiki link/match, including releases and catalogue coverage.
             save(entities.mapToPair(b->new Tuple2<>(b.url(),b.entity())).leftOuterJoin(enrichment,parts)
-                .map(t->t._2._1+"\t"+t._2._2.orElse("\t".repeat(12))),out,"enriched_entities");
+                .map(t->t._2._1+"\t"+t._2._2.orElse("\t".repeat(16))),out,"enriched_entities");
             String stats="metric\tvalue\n"+"musicbrainz_entities\t"+entityCount+"\nwiki_main_namespace_pages\t"+wikiCount
                 +"\nwiki_input_bytes_compressed_or_plain\t"+wikiBytes
-                +"\nwiki_input_partitions\t"+rawWiki.getNumPartitions()+"\nshuffle_partitions\t"+parts
+                +"\nwiki_input_partitions\t"+wikiPartitions+"\nshuffle_partitions\t"+parts
+                +"\nwiki_reader\t"+reader+"\nrelevant_wiki_pages\t"+relevantCount
+                +"\nwiki_coverage\t"+(full?"full-snapshot":"partial-or-fixture")+"\nwiki_extractor\t"+(reader.equals("xml")?"Spark Column regexp_extract/regexp_replace/regexp_extract_all/rlike":"legacy Java regex")
+                +"\nwiki_snapshot\t"+fullSnapshot+"\nwiki_input_files\t"+wikiStatuses.length
+                +"\nexcluded_wiki_pages\t"+(wikiCount-relevantCount)
                 +"\nenglish_link_candidates\t"+candidateCount+"\nmatched_musicbrainz_entities\t"+matchedEntities
                 +"\nunique_joined_wiki_pages\t"+uniqueWiki+"\nunique_entity_wiki_pairs\t"+pairs
                 +"\njoined_evidence_rows\t"+joined.count()+"\nunresolved_english_links\t"+unresolved.count()
                 +"\nmaster\t"+sc.master()+"\nspark_version\t"+sc.version()
                 +"\nelapsed_ms\t"+(System.currentTimeMillis()-started)+"\n";
             write(hc,out,"statistics.tsv",stats);
+            StringBuilder settings=new StringBuilder("key\tvalue\n");
+            for(var setting:sc.getConf().getAll())settings.append(WikiRegex.row(setting._1,setting._2)).append('\n');
+            write(hc,out,"spark-config.tsv",settings.toString());
             write(hc,out,"schemas.tsv","table\tcolumns\nentities\t"+ENTITY_HEADER.replace('\t','|')
                 +"\nwiki_pages\t"+WIKI_HEADER.replace('\t','|')
                 +"\njoined_evidence\tsource_url|evidence_url|requested_title|"+WIKI_HEADER.replace('\t','|')
                 +"\nenriched_entities\t"+ENTITY_HEADER.replace('\t','|')+"|evidence_url|requested_title|"+WIKI_HEADER.replace('\t','|')
                 +"\njoined_pairs\tsource_url|wiki_id\nrelease_events\tpage_id|source_url|country|date"
                 +"\nextraction_audit\tpage_id|source_url|result|detail\nexcluded_links\tsource_url|evidence_url|reason"
-                +"\nunresolved_links\tsource_url|evidence_url|requested_title|last_title|reason\n");
+                +"\nunresolved_links\tsource_url|evidence_url|requested_title|last_title|reason\nwiki_genre_counts\tgenre|relevant_article_count\n");
             write(hc,out,"provenance.tsv","key\tvalue\ncrawl_uri\t"+root+"\nwiki_input\t"+wikiInput
                 +"\nstarted_from\tMusicBrainzSpark\njoin_policy\texact EN URL title, <=8 redirect edges; candidate identity requires review\n");
             write(hc,out,"COMPLETE","Successful pipeline. See statistics.tsv; BUILDING is the original reservation marker.\n");

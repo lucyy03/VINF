@@ -1,0 +1,14 @@
+check	result	evidence
+SnapshotPlan	PASS	Pinned official 20261101 completed multistream job; 71 contiguous non-overlapping shard ranges; 27019462663 bytes
+FullSnapshotContract	PASS	Certificate shard count and byte total must equal manifest and concrete Spark inputs; mixed/subset input rejected
+FullProjectChecks	PASS	26 assertions; full plan, gaps/overlaps, official source format, real-result parsers, pilot rejection and synthetic report success path
+OfflineRegressionSuite	PASS	target/full-offline-tests.log; crawler safety, breadth, pagination, extension, statistics, legacy index, Lucene, portable extraction
+LuceneRegression	PASS	40 assertions passed both regular and frozen Java17 classes; real index and query types plus MoreLikeThis
+ColumnSparkSuite	PASS	target/full-column-spark-tests.log; smoke-20261109-193325-383; 20 entities, redirect, left join, irrelevant exclusion, XML and Column attributes
+DateColumnExtraction	PASS	target/column-date-checks.log; Start date template preserved as text; member/instrument/web/list extraction verified
+FinalFrozenApplication	PASS	Final Java17 frozen build; FullProjectChecks 26 and LuceneChecks 40 passed; target/final-frozen-column-checks.log passed actual Spark XML/Column/date extraction
+RealColumnRegression	PASS	spark-output/columns-real-validation/COMPLETE; 9813 entities, 110173 namespace0 pages, 2174 relevant, 17 joined canonical wiki IDs; explicitly PARTIAL input
+ExternalDomainCapture	PASS	Five real MusicBrainz queries; five rows each; evaluation-results/external-20261109/results.tsv with UTC date, URL and capture method
+ExternalComparison	PASS	Five text comparison rows against actual pilot local index; evaluation-results/pilot-domain-comparison/comparison.md; not claimed as full-data evaluation
+Google	DEFERRED	Automatic access returned CAPTCHA; user requested deferral; no fabricated results or replacement search engine
+FullDatasetMeasurements	NOT_CLAIMED_AT_THIS_CHECK	As-of implementation validation; live state is full-results/full-20261101/run-status.tsv; future full measurements require COMPLETE

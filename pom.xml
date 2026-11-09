@@ -4,15 +4,20 @@
   <groupId>sk.stuba</groupId><artifactId>musicbrainz-crawler</artifactId><version>1.0</version>
   <properties><maven.compiler.release>17</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
   <dependencies>
+    <dependency><groupId>org.apache.lucene</groupId><artifactId>lucene-core</artifactId><version>9.12.0</version></dependency>
+    <dependency><groupId>org.apache.lucene</groupId><artifactId>lucene-analysis-common</artifactId><version>9.12.0</version></dependency>
+    <dependency><groupId>org.apache.lucene</groupId><artifactId>lucene-queryparser</artifactId><version>9.12.0</version></dependency>
+    <dependency><groupId>org.apache.lucene</groupId><artifactId>lucene-queries</artifactId><version>9.12.0</version></dependency>
     <dependency><groupId>com.microsoft.playwright</groupId><artifactId>playwright</artifactId><version>1.63.0</version></dependency>
   </dependencies>
   <build>
     <sourceDirectory>${project.basedir}</sourceDirectory>
     <plugins>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version>
-        <configuration><includes><include>MusicBrainzCrawler.java</include><include>MusicBrainzUrls.java</include><include>MusicBrainzCatalogue.java</include><include>AlbumChecks.java</include><include>PipelineChecks.java</include><include>PaginationChecks.java</include><include>ExtensionChecks.java</include><include>SavedGraphChecks.java</include><include>SearchEvaluation.java</include><include>CrawlerChecks.java</include><include>BreadthChecks.java</include><include>CrawlStatistics.java</include><include>StatisticsChecks.java</include><include>LongRunChecks.java</include><include>CrawlerSafetyChecks.java</include><include>MusicBrainzRegexExtractor.java</include><include>RegexExtractorChecks.java</include><include>MusicBrainzDetailsExtractor.java</include><include>DetailsChecks.java</include><include>FinalCorpusChecks.java</include><include>PortableRegexChecks.java</include><include>MusicBrainzIndex.java</include><include>MusicBrainzIndexer.java</include><include>MusicBrainzAlbumIndexer.java</include><include>MusicBrainzSearch.java</include><include>MusicBrainzSimilarity.java</include><include>IndexChecks.java</include></includes></configuration>
+        <configuration><includes><include>MusicBrainzCrawler.java</include><include>MusicBrainzUrls.java</include><include>MusicBrainzCatalogue.java</include><include>AlbumChecks.java</include><include>PipelineChecks.java</include><include>PaginationChecks.java</include><include>ExtensionChecks.java</include><include>SavedGraphChecks.java</include><include>SearchEvaluation.java</include><include>CrawlerChecks.java</include><include>BreadthChecks.java</include><include>CrawlStatistics.java</include><include>StatisticsChecks.java</include><include>LongRunChecks.java</include><include>CrawlerSafetyChecks.java</include><include>MusicBrainzRegexExtractor.java</include><include>RegexExtractorChecks.java</include><include>MusicBrainzDetailsExtractor.java</include><include>DetailsChecks.java</include><include>FinalCorpusChecks.java</include><include>PortableRegexChecks.java</include><include>MusicBrainzIndex.java</include><include>MusicBrainzIndexer.java</include><include>MusicBrainzAlbumIndexer.java</include><include>MusicBrainzSearch.java</include><include>LegacySparkComparison.java</include><include>MusicBrainzLucene.java</include><include>MusicBrainzLuceneDiscovery.java</include><include>MusicBrainzLuceneData.java</include><include>LuceneEvaluation.java</include><include>LuceneSimilarityEvaluation.java</include><include>LuceneChecks.java</include><include>LuceneReport.java</include><include>WikiDumpDownload.java</include><include>WikiFullDownload.java</include><include>FullDumpManifest.java</include><include>SparkReport.java</include><include>ExternalSearchCapture.java</include><include>ExternalComparison.java</include><include>FinalProjectReport.java</include><include>FullProjectChecks.java</include><include>MusicBrainzSimilarity.java</include><include>IndexChecks.java</include></includes></configuration>
       </plugin>
       <plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId><version>3.6.3</version></plugin>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-dependency-plugin</artifactId><version>3.8.1</version></plugin>
     </plugins>
   </build>
   <profiles>
@@ -20,6 +25,8 @@
       <id>spark</id>
       <dependencies>
         <dependency><groupId>org.apache.spark</groupId><artifactId>spark-core_2.12</artifactId><version>3.5.8</version><scope>provided</scope></dependency>
+        <dependency><groupId>org.apache.spark</groupId><artifactId>spark-sql_2.12</artifactId><version>3.5.8</version><scope>provided</scope></dependency>
+        <dependency><groupId>com.databricks</groupId><artifactId>spark-xml_2.12</artifactId><version>0.18.0</version></dependency>
       </dependencies>
       <build><plugins><plugin>
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>

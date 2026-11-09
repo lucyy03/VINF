@@ -1,0 +1,6 @@
+rank	score	source_url	name	artist_credit	entity_type	wiki_id	similarity_features
+1	52.294434	https://musicbrainz.org/artist/cc197bad-dc9c-440d-a5b5-d52ba2e14234	Coldplay		artist		genre:alternative rock;genre:post britpop;genre:rock;term:alternative;term:britpop;term:post;term:rock
+2	47.31823	https://musicbrainz.org/artist/94b0fb9d-a066-4823-b2ec-af1d324bcfcf	The Velvet Underground		artist		genre:art rock;genre:experimental rock;genre:rock;term:art;term:experimental;term:rock
+3	38.861485	https://musicbrainz.org/artist/6648391e-7890-4f6c-b939-976f215195d3	UNKLE		artist		genre:alternative rock;genre:electronic;genre:electronica;term:alternative;term:electronic;term:electronica;term:rock
+4	35.010998	https://musicbrainz.org/artist/943b27df-7d31-4fd7-82c9-99d6b6ef34b3	Shobaleader One		artist		genre:electronic;genre:electronica;term:electronic;term:electronica
+5	30.325207	https://musicbrainz.org/artist/9e299bee-d7e2-49f3-8cd7-d6b28ab204d1	Atoms for Peace		artist		genre:electronic;genre:electronica;term:electronic;term:electronica;term:experimental;term:rock

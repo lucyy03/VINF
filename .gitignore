@@ -6,6 +6,15 @@ index-output/
 *.class
 wiki-input/
 spark-output/
+lucene-output/
+__pycache__/
+lucene-results/baseline.tsv
 /CONSULTATION-28-10.md
 /LONG-RUN.md
 /SPARK-README.md
+/CONSULTATION-25-11.md
+/SPARK-LUCENE-OSOBNE.md
+/WIKI-KONZULTACIA-4.md
+evaluation-results/**/raw/
+full-results/**/baseline.tsv
+full-results/**/runner.lock

@@ -7,6 +7,13 @@ import java.util.Locale;
 
 public class MusicBrainzSearch {
     public static void main(String[] args) throws Exception {
+        if (args.length >= 2 && args[0].equals("--backend") && args[1].equals("lucene")) {
+            String[] forwarded = new String[args.length-1];
+            forwarded[0] = "search";
+            System.arraycopy(args,2,forwarded,1,args.length-2);
+            MusicBrainzLucene.main(forwarded);
+            return;
+        }
         Path directory = null, queries = null, save = null;
         String query = null, match = "all", similar = null;
         MusicBrainzIndex.Method method = MusicBrainzIndex.Method.CLASSIC;

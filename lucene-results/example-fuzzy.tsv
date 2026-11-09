@@ -1,0 +1,4 @@
+rank	score	source_url	name	artist_credit	entity_type	wiki_id	similarity_features
+1	11.266887	https://musicbrainz.org/release-group/69c24df5-fd91-3765-9ad5-f8172f48a91c	Computer Games	George Clinton	release-group		
+2	11.266887	https://musicbrainz.org/release-group/a0ba3996-ec80-4716-bfe3-799da94e34ce	KO Computer	Various Artists	release-group		
+3	11.266887	https://musicbrainz.org/release-group/b1392450-e666-3926-a536-22c65f834433	OK Computer	Radiohead	release-group	84636	

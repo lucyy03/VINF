@@ -1,0 +1,41 @@
+query_id	seed	rank	score	source_url	name	shared_features	judged_relevant
+radiohead	Radiohead	1	52.294434	https://musicbrainz.org/artist/cc197bad-dc9c-440d-a5b5-d52ba2e14234	Coldplay	genre:alternative rock;genre:post britpop;genre:rock;term:alternative;term:britpop;term:post;term:rock	1
+radiohead	Radiohead	2	47.31823	https://musicbrainz.org/artist/94b0fb9d-a066-4823-b2ec-af1d324bcfcf	The Velvet Underground	genre:art rock;genre:experimental rock;genre:rock;term:art;term:experimental;term:rock	0
+radiohead	Radiohead	3	38.861485	https://musicbrainz.org/artist/6648391e-7890-4f6c-b939-976f215195d3	UNKLE	genre:alternative rock;genre:electronic;genre:electronica;term:alternative;term:electronic;term:electronica;term:rock	0
+radiohead	Radiohead	4	35.010998	https://musicbrainz.org/artist/943b27df-7d31-4fd7-82c9-99d6b6ef34b3	Shobaleader One	genre:electronic;genre:electronica;term:electronic;term:electronica	0
+radiohead	Radiohead	5	30.325207	https://musicbrainz.org/artist/9e299bee-d7e2-49f3-8cd7-d6b28ab204d1	Atoms for Peace	genre:electronic;genre:electronica;term:electronic;term:electronica;term:experimental;term:rock	0
+radiohead	Radiohead	6	29.328054	https://musicbrainz.org/artist/60dd8303-5ee8-4c99-a19c-009e07c17aeb	Freestylers	genre:electronic;genre:electronica;term:electronic;term:electronica	0
+radiohead	Radiohead	7	26.662363	https://musicbrainz.org/artist/b020d789-323f-4441-a110-032a40d9b10a	Mexican Institute of Sound	genre:art rock;genre:electronic;term:art;term:electronic;term:rock	0
+radiohead	Radiohead	8	25.216442	https://musicbrainz.org/artist/83d91898-7763-47d7-b03b-b92132375c47	Pink Floyd	genre:art rock;genre:rock;term:art;term:rock	1
+radiohead	Radiohead	9	25.216442	https://musicbrainz.org/artist/9fdaa16b-a6c4-4831-b87c-bc9ca8ce7eaa	The Who	genre:art rock;genre:rock;term:art;term:rock	0
+radiohead	Radiohead	10	21.289858	https://musicbrainz.org/artist/be465d4f-c28d-4ba1-94ab-ebaada7db8af	IDLES	genre:art rock;term:art;term:post;term:rock	0
+daft	Daft Punk	1	28.352398	https://musicbrainz.org/artist/81739b1e-609d-4a63-beaa-4422ca5e278a	Le Knight Club	genre:french house;term:french;term:house	0
+daft	Daft Punk	2	23.123169	https://musicbrainz.org/artist/a4ed036b-5f18-439c-b1e1-96d205bab255	Chic	genre:disco;genre:electronic;term:dance;term:disco;term:electronic	0
+daft	Daft Punk	3	18.940767	https://musicbrainz.org/artist/860b2707-6153-4e3a-aa57-74d2b42c55b5	Justice	genre:electronic;genre:house;term:electronic;term:french;term:house	1
+daft	Daft Punk	4	18.365301	https://musicbrainz.org/artist/ba8aaa28-2de4-4d5c-824e-1e9d49235c55	Gorgon City	genre:electronic;genre:house;term:electronic;term:house	0
+daft	Daft Punk	5	17.876678	https://musicbrainz.org/artist/08b2c88f-6c13-419b-a4f5-182cc3738e49	Tavares	genre:disco;term:disco	0
+daft	Daft Punk	6	8.011547	https://musicbrainz.org/artist/e6fea316-3ef4-49b8-97bf-483b69c0d354	Slam	genre:electronic;term:electronic	0
+daft	Daft Punk	7	7.927599	https://musicbrainz.org/artist/68ec1b08-3c2e-40b3-b0af-8f323743fdff	Soulwax	genre:electronic;term:dance;term:electronic;term:house	0
+daft	Daft Punk	8	7.3014097	https://musicbrainz.org/artist/943b27df-7d31-4fd7-82c9-99d6b6ef34b3	Shobaleader One	genre:electronic;term:electronic	0
+daft	Daft Punk	9	7.3014097	https://musicbrainz.org/artist/956ac418-e710-43f7-9d1a-14d6f1d12913	Beatman & Ludmilla	genre:electronic;term:electronic	0
+daft	Daft Punk	10	6.5883713	https://musicbrainz.org/artist/393ce5ee-4550-48e2-97f9-50a47a74bdc1	Cluster	genre:electronic;term:electronic	0
+metallica	Metallica	1	42.65633	https://musicbrainz.org/artist/57961a97-3796-4bf7-9f02-a985a8979ae9	Motörhead	genre:hard rock;genre:heavy metal;genre:metal;genre:rock;term:hard;term:heavy;term:metal;term:rock	1
+metallica	Metallica	2	37.108925	https://musicbrainz.org/artist/4bb4e4e4-5f66-4509-98af-62dbb90c45c5	Disturbed	genre:hard rock;genre:heavy metal;genre:metal;term:hard;term:heavy;term:metal;term:rock	0
+metallica	Metallica	3	36.505665	https://musicbrainz.org/artist/4753fcb7-9270-493a-974d-8daca4e49125	Volbeat	genre:hard rock;genre:heavy metal;genre:metal;term:hard;term:heavy;term:metal;term:rock	0
+metallica	Metallica	4	35.922657	https://musicbrainz.org/artist/24e1b53c-3085-4581-8472-0b0088d2508c	Avenged Sevenfold	genre:hard rock;genre:heavy metal;genre:metal;term:hard;term:heavy;term:metal;term:rock	0
+metallica	Metallica	5	34.785484	https://musicbrainz.org/artist/18e9bfd5-db23-4bc1-be0f-5710e5d656e4	Exodus	genre:metal;genre:thrash metal;term:metal;term:thrash	0
+metallica	Metallica	6	34.785484	https://musicbrainz.org/artist/1dd1f238-839c-4609-9bcb-5f866c82b3e8	Dark Angel	genre:metal;genre:thrash metal;term:metal;term:thrash	0
+metallica	Metallica	7	32.497852	https://musicbrainz.org/artist/678d88b2-87b0-403b-b63d-5da7465aecc3	Led Zeppelin	genre:hard rock;genre:heavy metal;genre:rock;term:hard;term:heavy;term:metal;term:rock	1
+metallica	Metallica	8	32.497852	https://musicbrainz.org/artist/6a726ac6-019e-455c-8bbb-571a77bed52e	Thin Lizzy	genre:hard rock;genre:heavy metal;genre:rock;term:hard;term:heavy;term:metal;term:rock	0
+metallica	Metallica	9	32.497852	https://musicbrainz.org/artist/79491354-3d83-40e3-9d8e-7592d58d790a	Deep Purple	genre:hard rock;genre:heavy metal;genre:rock;term:hard;term:heavy;term:metal;term:rock	0
+metallica	Metallica	10	30.105854	https://musicbrainz.org/artist/d2ad8774-9173-4970-8427-06b04df201c1	Venom	genre:metal;genre:thrash metal;term:metal;term:thrash	0
+nina	Nina Simone	1	50.33296	https://musicbrainz.org/artist/d385947d-c00d-4311-9cf1-a032a1d4040b	Dinah Washington	genre:blues;genre:jazz;genre:r b;genre:vocal jazz;term:blues;term:jazz;term:vocal	0
+nina	Nina Simone	2	42.963448	https://musicbrainz.org/artist/4387a8ed-8a80-453c-a863-73dc0b23900c	Steve Cropper	genre:blues;genre:r b;genre:soul;term:blues;term:soul	0
+nina	Nina Simone	3	41.60386	https://musicbrainz.org/artist/1ba1d493-7114-45e2-b163-a36d49a0c065	Chet Baker	genre:blues;genre:jazz;genre:vocal jazz;term:blues;term:jazz;term:vocal	0
+nina	Nina Simone	4	40.923523	https://musicbrainz.org/artist/54799c0e-eb45-4eea-996d-c4d71a63c499	Ella Fitzgerald	genre:blues;genre:jazz;genre:vocal jazz;term:blues;term:jazz;term:vocal	1
+nina	Nina Simone	5	32.11533	https://musicbrainz.org/artist/b70b23f2-a310-4f08-8ec2-a45d3cc27bc1	Roebuck “Pops” Staples	genre:blues;genre:r b;term:blues	0
+nina	Nina Simone	6	31.51434	https://musicbrainz.org/artist/185af318-55c7-405f-8b00-0fa308e56da9	Screamin’ Jay Hawkins	genre:blues;genre:r b;term:blues	0
+nina	Nina Simone	7	28.756847	https://musicbrainz.org/artist/92434230-412b-4097-a223-ee67f84cba3d	Chris Connor	genre:jazz;genre:vocal jazz;term:jazz;term:vocal	0
+nina	Nina Simone	8	28.756847	https://musicbrainz.org/artist/ce8cbced-8719-47b9-b728-6024e8b19b15	Abbey Lincoln	genre:jazz;genre:vocal jazz;term:jazz;term:vocal	0
+nina	Nina Simone	9	26.465012	https://musicbrainz.org/artist/bce6f3f4-8db1-4fbb-9dbe-8a1224b57dfb	Helen Merrill	genre:jazz;genre:vocal jazz;term:jazz;term:vocal	0
+nina	Nina Simone	10	25.95305	https://musicbrainz.org/artist/9516242e-ab62-4e6e-8404-c453668567c2	Anita O’Day	genre:jazz;genre:vocal jazz;term:jazz;term:vocal	0

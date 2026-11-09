@@ -1,0 +1,13 @@
+query_id	query	hits_at_10	precision_at_10	recall_at_10	reciprocal_rank
+homework	Daft Punk Homework	3	0.1	1.0	1.0
+discovery	Daft Punk Discovery	6	0.1	1.0	1.0
+nina	Nina Simone Little Girl Blue	10	0.1	1.0	1.0
+metallica	Metallica Master of Puppets	10	0.2	1.0	1.0
+radiohead	Radiohead OK Computer	2	0.1	1.0	1.0
+lemonade	Beyoncé Lemonade	1	0.1	1.0	1.0
+damn	Kendrick Lamar DAMN	1	0.1	1.0	1.0
+wiki_sinatra	Sinatra conductor	0	0.0	0.0	0.0
+wiki_dowland	John Dowland lutenist	0	0.0	0.0	0.0
+wiki_radiohead	Radiohead Abingdon	0	0.0	0.0	0.0
+wiki_weezer	Weezer Rivers	0	0.0	0.0	0.0
+wiki_snoop	Calvin Broadus Snoop Dogg	0	0.0	0.0	0.0

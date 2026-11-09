@@ -6,13 +6,27 @@ $target = Join-Path $projectRoot 'target'
 [void][System.IO.Directory]::CreateDirectory($target)
 $archivePath = Join-Path $target ('musicbrainz-project-code-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '.zip')
 $sourceFiles = @(Get-ChildItem -LiteralPath $projectRoot -File | Where-Object {
-    $_.Extension -in '.java', '.ps1' -or $_.Name -in 'pom.xml', 'crawl-seeds.tsv', '.gitattributes', 'SPARK-README.md', 'CONSULTATION-11-11.md', 'CONSULTATION-11-11-wiki.txt', 'SPARK-VALIDATION.tsv'
+    $_.Name -notin @('SPARK-LUCENE-OSOBNE.md','WIKI-KONZULTACIA-4.md') -and ($_.Extension -in '.java', '.ps1', '.md' -or $_.Name -in 'pom.xml', 'crawl-seeds.tsv', '.gitattributes', '.gitignore', 'CONSULTATION-11-11-wiki.txt', 'SPARK-VALIDATION.tsv')
 })
 $sourceFiles += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'spark') -File | Where-Object {
     $_.Extension -in '.java', '.ps1', '.py', '.sh', '.yaml' -or $_.Name -eq 'Dockerfile'
 })
 $sourceFiles += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'test-fixtures') -File -Filter '*.tsv')
+if (Test-Path -LiteralPath (Join-Path $projectRoot 'lucene-results')) {
+    $sourceFiles += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'lucene-results') -File -Filter '*.tsv' | Where-Object { $_.Name -ne 'baseline.tsv' })
+}
 $htmlFixtures = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'test-fixtures/final-sample/html') -File -Filter '*.html')
+foreach ($resultDirectory in @('evaluation-results','full-results')) {
+    $resultPath = Join-Path $projectRoot $resultDirectory
+    if (Test-Path -LiteralPath $resultPath) {
+        $sourceFiles += @(Get-ChildItem -LiteralPath $resultPath -File -Recurse | Where-Object {
+            $_.Extension -in '.tsv','.md','.txt' -and $_.Name -ne 'baseline.tsv' -and $_.FullName -notmatch '[\\/]raw[\\/]'
+        })
+    }
+}
+if (Test-Path -LiteralPath (Join-Path $projectRoot 'lucene-similarity-results')) {
+    $sourceFiles += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'lucene-similarity-results') -File -Filter '*.tsv')
+}
 if ($htmlFixtures.Count -ne 20) { throw 'Expected exactly 20 portable HTML fixtures.' }
 $sourceFiles += $htmlFixtures
 foreach ($sourceFile in $sourceFiles) {
@@ -32,7 +46,7 @@ $verify = [System.IO.Compression.ZipFile]::OpenRead($archivePath)
 try {
     if ($verify.Entries.Count -ne $sourceFiles.Count) { throw 'Archive entry count mismatch.' }
     foreach ($entry in $verify.Entries) {
-        if ($entry.FullName -notmatch '^([^/]+\.(java|ps1)|pom\.xml|crawl-seeds\.tsv|\.gitattributes|SPARK-README\.md|CONSULTATION-11-11\.md|CONSULTATION-11-11-wiki\.txt|SPARK-VALIDATION\.tsv|spark/([^/]+\.(java|ps1|py|sh|yaml)|Dockerfile)|test-fixtures/[^/]+\.tsv|test-fixtures/final-sample/html/[0-9]+\.html)$') {
+        if ($entry.FullName -notmatch '^([^/]+\.(java|ps1|md)|pom\.xml|crawl-seeds\.tsv|\.gitattributes|\.gitignore|CONSULTATION-11-11-wiki\.txt|SPARK-VALIDATION\.tsv|spark/([^/]+\.(java|ps1|py|sh|yaml)|Dockerfile)|lucene-(results|similarity-results)/[^/]+\.tsv|(evaluation-results|full-results)/[A-Za-z0-9_./-]+\.(tsv|md|txt)|test-fixtures/[^/]+\.tsv|test-fixtures/final-sample/html/[0-9]+\.html)$') {
             throw "Unexpected archive entry: $($entry.FullName)"
         }
     }

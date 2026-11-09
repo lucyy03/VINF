@@ -1,0 +1,4 @@
+rank	score	source_url	name	artist_credit	entity_type	wiki_id	similarity_features
+1	5.6454544	https://musicbrainz.org/release-group/b1392450-e666-3926-a536-22c65f834433	OK Computer	Radiohead	release-group	84636	
+2	5.6454544	https://musicbrainz.org/release/1834eae1-741b-3c03-9ca5-0df3decb43ea	OK Computer	Radiohead	release		
+3	5.6454544	https://musicbrainz.org/release/425d8db9-88a3-31e2-bd23-b1a967626dd5	OK Computer	Radiohead	release		

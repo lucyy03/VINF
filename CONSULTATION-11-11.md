@@ -155,9 +155,11 @@ zameniť s vyššie uvedenými výsledkami veľkého reálneho dumpu.
 Potvrdené exekútory z logu: `app-20261031103751-0000/0`, `app-20261031103751-0000/1`.
 
 
-Podrobné príkazy, architektúra, význam všetkých výstupov a cluster postup sú
+Podrobné príkazy, architektúra a význam všetkých výstupov sú
 v [SPARK-README.md](SPARK-README.md). Reálne výsledky vytvorí `run-spark.ps1`,
-report sa formátuje pomocou `spark/render-report.py` až po značke `COMPLETE`.
+aktuálny report sa formátuje Java triedou `SparkReport` až po značke `COMPLETE`.
+Aktualizácia pre konzultáciu 4 používa spark-xml a konfiguráciu priamo v Jave;
+nový beh je `local[2]`. Vyššie uvedený starší cluster test sa zaň nevydáva.
 Zdrojový ZIP vytvorí `package-project.ps1`; wiki dump, celý crawl a závislosti
 sa do zdrojového ZIP-u nevkladajú.
 
