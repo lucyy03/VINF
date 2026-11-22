@@ -1,0 +1,23 @@
+metric	value
+musicbrainz_entities	9813
+wiki_main_namespace_pages	19357214
+wiki_duplicate_title_keys	81
+wiki_input_bytes_compressed_or_plain	27019462663
+wiki_input_partitions	71
+shuffle_partitions	32
+wiki_reader	columns
+relevant_wiki_pages	477134
+wiki_coverage	full-snapshot
+wiki_extractor	Spark Column regexp_extract/regexp_replace/regexp_extract_all/rlike over regex-split page records (no XML parser)
+wiki_snapshot	20261101
+wiki_input_files	71
+excluded_wiki_pages	18880080
+english_link_candidates	568
+matched_musicbrainz_entities	560
+unique_joined_wiki_pages	341
+unique_entity_wiki_pairs	564
+joined_evidence_rows	568
+unresolved_english_links	0
+master	local[6]
+spark_version	3.5.8
+elapsed_ms	8508939

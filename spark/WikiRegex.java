@@ -72,7 +72,7 @@ public final class WikiRegex {
         String text=xml(textMatch.group(1)==null?"":textMatch.group(1));
         return extractContent(id,title,redirect,text);
     }
-    /** Already decoded XML values (spark-xml), with REGEX wikitext extraction. */
+    /** Already decoded XML values (decoded from the dump envelope), with REGEX wikitext extraction. */
     public static Page extractContent(String id,String title,String redirect,String text) {
         redirect=redirect==null?"":key(redirect.split("#",2)[0]);
         Set<String> cats=new TreeSet<>();

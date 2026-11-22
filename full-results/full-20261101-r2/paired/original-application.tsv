@@ -1,0 +1,34 @@
+query_id	rank	score	source_url	name
+homework	1	0.7596459662810189	https://musicbrainz.org/release-group/00054665-89fa-33d5-a8f0-1728ea8c32c3	Homework
+homework	2	0.6680911484245846	https://musicbrainz.org/release-group/b7a7b524-e29a-4d8e-a7f5-ffbcea5a38e4	Homework (Remixes)
+homework	3	0.6260817592929863	https://musicbrainz.org/release-group/1ed45c8c-9abd-4ec3-9ff6-43d264f0e6b7	Homework / Discovery
+discovery	1	0.7671700343848099	https://musicbrainz.org/release-group/48117b90-a16e-34ca-a514-19c702df1158	Discovery
+discovery	2	0.6979090108880908	https://musicbrainz.org/release-group/be3df8a5-39cb-4a8c-bb17-a079b13faf74	Re-Discovery
+discovery	3	0.6643085999416511	https://musicbrainz.org/release-group/2292c05e-299a-4c03-8688-3bf3d0a01277	Discovery Remixed
+discovery	4	0.6065938421921641	https://musicbrainz.org/release-group/1ed45c8c-9abd-4ec3-9ff6-43d264f0e6b7	Homework / Discovery
+discovery	5	0.47498846592318167	https://musicbrainz.org/release-group/3091fd05-f1c1-4f3f-bc9c-42763d14b3b1	Daft Punk’s Discovery, but with the SM64 soundfont [PROOF OF CONCEPT]
+discovery	6	0.46647726147623236	https://musicbrainz.org/release-group/5dc6c3e9-ee5b-4043-945a-ab8b87d57a88	Daft Punk’s Discovery but it’s in the SM64 Soundfont
+nina	1	0.7962557619288053	https://musicbrainz.org/release-group/19ca48c1-af98-3000-bc9a-97ef5fa3e3be	Little Girl Blue
+nina	2	0.47039707193429203	https://musicbrainz.org/release-group/19bfbcc3-d7c0-4881-9b4c-4cf177d45ac5	The Very Best of Nina Simone
+nina	3	0.46076437555712163	https://musicbrainz.org/release-group/c8fd5044-d9b5-3824-998c-5331e79df99d	Let It All Out
+nina	4	0.4373627792452275	https://musicbrainz.org/release-group/dd6aa5da-d99f-454c-8a63-a7241d3a9620	Nina’s Blues 1959–1962
+nina	5	0.42742059114150566	https://musicbrainz.org/release-group/13719053-ce81-4a8a-a4ca-af0d24d00514	Trilogy
+nina	6	0.4204564133084714	https://musicbrainz.org/release-group/f344816b-a4e0-334d-9103-adb6b7d1b2be	Four Women: The Nina Simone Philips Recordings
+nina	7	0.4069502716823963	https://musicbrainz.org/release-group/30fc3068-e3e5-4d82-a210-bebfee16a8a5	Original Album Series
+nina	8	0.40693133284411237	https://musicbrainz.org/release-group/7acf1746-a14a-4e13-aea7-86f8bf518331	3 Originals
+nina	9	0.39764614579993957	https://musicbrainz.org/release-group/6716cf59-b4f1-49ab-8c9b-052cb155e602	My Baby Just Cares for Me
+nina	10	0.3880699561253904	https://musicbrainz.org/release-group/9f9ced11-613b-4033-969e-4524ce20c46b	My Baby Just Cares for Me
+metallica	1	0.8687258032772891	https://musicbrainz.org/release-group/cd526fb3-27a6-465e-810b-ab9653cbe84e	Master of Puppets
+metallica	2	0.7680087710766129	https://musicbrainz.org/release-group/3d00fb45-f8ab-3436-a8e1-b4bfc4d66913	Master of Puppets
+metallica	3	0.6489079033569376	https://musicbrainz.org/release-group/cdf87fd2-1b02-4b35-9b79-f53720169181	Metallica: A Tribute to Master of Puppets
+metallica	4	0.5033672881692649	https://musicbrainz.org/release-group/48e264f4-9626-3073-8fb1-8c909e81cadc	Master of Metallica
+metallica	5	0.41754694612523163	https://musicbrainz.org/release-group/641fb895-4bb6-408a-8539-88a77d585861	Metallica’s Master of Puppets but in the Crash Bandicoot Soundfont
+metallica	6	0.2999802579577447	https://musicbrainz.org/release-group/5b2a6048-030a-4e04-b2f5-eaf02000725f	The Metallica Collection
+metallica	7	0.24348658605820894	https://musicbrainz.org/release-group/7c9c7f21-9443-3700-8fd1-f8bb2a73e76b	All Nightmare Long
+metallica	8	0.23567343007924654	https://musicbrainz.org/release-group/346fde95-d65b-332d-9922-f07dea80b884	Lullaby Renditions of Metallica
+metallica	9	0.1945112133070921	https://musicbrainz.org/release-group/43998b0c-93f5-3a92-836e-332f0b889280	2006-06-06: Waldbuhne, Berlin, Germany
+metallica	10	0.19093748643411532	https://musicbrainz.org/release-group/bd458a2b-3160-3c4c-b938-3e74d7717681	2006-06-08: Arnhem, Holland
+radiohead	1	0.7720423574936356	https://musicbrainz.org/release-group/b1392450-e666-3926-a536-22c65f834433	OK Computer
+radiohead	2	0.42599914160563424	https://musicbrainz.org/release-group/f2be2b07-bc65-3210-8c61-56533162cbeb	Strung Out on OK Computer: The String Quartet Tribute to Radiohead
+lemonade	1	0.7717216650988761	https://musicbrainz.org/release-group/c1f22e07-7bdf-4a4f-8b50-7747c1091ef6	Lemonade
+damn	1	0.7770110487643787	https://musicbrainz.org/release-group/b88655ba-7469-48b8-a296-b9011ab73ef3	DAMN.

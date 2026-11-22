@@ -2,7 +2,7 @@
 
 Technické zdroje: [Lucene 9.12](https://lucene.apache.org/core/9_12_0/),
 [Spark Column regex API](https://spark.apache.org/docs/3.5.8/api/java/org/apache/spark/sql/functions.html),
-[spark-xml](https://github.com/databricks/spark-xml),
+
 [MapReduce paper](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/).
 Prednáška „Problém spracovania veľkého množstva dát“: MapReduce (slajdy 13–14),
 Spark Core/SQL/RDD a transformácie/actions (86–91). Princípy sú aplikované v pipeline;

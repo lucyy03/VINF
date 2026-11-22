@@ -9,8 +9,10 @@ Konzultácia 4 (Java Lucene): [spustenie a CLI](LUCENE-README.md),
 `MusicBrainzSearch --backend lucene`; pôvodný index zostáva dostupný.
 Lucene ponúka vážené textové polia, filtre typu a roku, Phrase/Fuzzy/Boolean
 dopyty a `--similar` s vysvetlenou žánrovou podobnosťou interpretov.
-Spark číta oficiálny XML dump cez schému spark-xml, ukladá relevantné hudobné
-články a konfiguráciu má priamo v Java triede `MusicBrainzSparkSettings`.
+Spark číta oficiálny wiki dump čisto regexami (bez XML parsera): `WikiPageInputFormat` rozdelí
+bz2 na záznamy `<page>`, `WikiDumpReader` vytiahne obálku a `WikiColumns` Spark Column regexami
+obsah. Konfigurácia je priamo v Java triede `MusicBrainzSparkSettings`.
+Prehľad všetkých častí projektu a testov: [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md).
 
 Konzultácia 3 (Spark, EN wiki dump, REGEX a join): pozri [SPARK-README.md](SPARK-README.md)
 pre vysvetlenie a spustenie a [CONSULTATION-11-11.md](CONSULTATION-11-11.md) pre report.

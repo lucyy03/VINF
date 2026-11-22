@@ -1,32 +1,37 @@
 # Konzultácia 5: Evaluácia
 
-Termín: **9. 12. 2026**. GitHub: https://github.com/lucyy03/VINF
+Termín: 9. 12. 2026.
 
-**Priebežný report. Úplný nový Wikipedia scan ešte beží v automatickej pipeline.**
-Po dokončení sa tento súbor obnoví z full výsledkov. Nasledujúce externé porovnanie
-je skutočne zaznamenané, ale lokálna strana zatiaľ používa pôvodný pilotný index.
+## Vyhodnotenie: starý vs. nový index
 
-Vyhodnocujeme 12 otázok/13 cieľov cez P@10, Recall@10 a MRR, 5 modelových variantov
-a samostatne pôvodnú albumovú aplikáciu. MoreLikeThis má štyri žánrové testovacie
-otázky/deväť cieľov. Referencie sú malé a neúplné, wiki otázky prieskumné.
+Rovnaké entity, otázky, AND politika a top 10: classic/smooth TF-IDF, BM25 bez wiki, BM25 s wiki a vážené music polia. Pôvodná albumová aplikácia je samostatný experiment, pretože zoskupuje edície a má skladby. Surové skóre sa naprieč modelmi neporovnáva.
 
-Porovnanie na doméne používa reálny MusicBrainz search bar s rovnakými piatimi
-textovými otázkami a release-group typom. Google blokoval automatizovaný prístup
-CAPTCHA; na žiadosť používateľky sa teraz odkladá. Konzultácia 5 ho uvádza, preto
-sa nebude tvrdiť, že Google porovnanie je dokončené. Samotné doménové porovnanie
-môže zodpovedať „resp.“ formulácii druhého odovzdania; treba potvrdenie cvičiaceho,
-ak sa Google nedoplní. CAPTCHA neznamená nulovú kvalitu výsledkov.
+| engine | queries | mean_precision_at_10 | mean_recall_at_10 | mrr_at_10 | mean_search_ms |
+|---|---|---|---|---|---|
+| classic | 12 | 0.05833333333333334 | 0.5416666666666666 | 0.3888888888888889 | 0.31825000000000003 | 
+| smooth | 12 | 0.05833333333333334 | 0.5416666666666666 | 0.3888888888888889 | 0.299175 | 
+| bm25_base | 12 | 0.06666666666666667 | 0.5833333333333334 | 0.4444444444444444 | 0.59575 | 
+| bm25_wiki | 12 | 0.10833333333333334 | 1.0 | 0.7916666666666666 | 0.6460083333333334 | 
+| bm25_music | 12 | 0.10833333333333334 | 1.0 | 0.9166666666666666 | 2.5785416666666667 | 
 
-Rozdiely pokrytia sú podstatné: náš korpus je crawlovaný výber MusicBrainz, doména
-prehľadáva väčší vlastný katalóg a Google celý web. Táto vzorka preto nedokazuje
-univerzálnu prevahu modelu. Hodnotí konkrétne odpovede pre vopred určené otázky.
+P@10 má menovateľ 10; Recall@10 počet ručne označených cieľov; MRR je priemer recipročného poradia prvého cieľa. Search čas je medián 5 opakovaní po zahriatí, bez JVM a načítania indexu. Na malom indexe nemusí byť Lucene rýchlejší. 12 otázok/13 cieľov je malá neúplná referencia; wiki otázky sú prieskumné, nie nezávislý zlatý štandard.
 
-Detaily pôvodu, dátumy, URL a spôsob záznamu sú v TSV. Výsledky nižšie sú text,
-nie screenshoty. Pri odovzdaní treba publikovať aktuálny commit a hotový softvér.
+Konkrétne poradia a URL: `C:\Users\T480s\Desktop\ING\VINF\full-results\full-20261101-r2\paired\results.tsv`; pôvodná albumová aplikácia: original-application.tsv a original-application-comparison.tsv.
+
+### Podobní interpreti
+
+| query_id | query | hits_at_10 | precision_at_10 | recall_at_10 | reciprocal_rank |
+|---|---|---|---|---|---|
+| radiohead | Radiohead | 10 | 0.1 | 0.25 | 0.14285714285714285 | 
+| daft | Daft Punk | 10 | 0.1 | 1.0 | 0.3333333333333333 | 
+| metallica | Metallica | 10 | 0.2 | 1.0 | 1.0 | 
+| nina | Nina Simone | 10 | 0.1 | 0.5 | 0.25 | 
+
+Štyri seedy/deväť ručne označených cieľov sú ilustračnou žánrovou referenciou, nie testom hudobného vkusu. Neoznačené výsledky nemusia byť zlé. Group/Person filter môže vylúčiť aj ručný cieľ (David Bowie pre Radiohead); qrels sa podľa výsledkov nemenia. Spoločné znaky a celé poradie sú v similarity/results.tsv.
 
 # Vyhľadávanie: náš systém, Google a MusicBrainz
 
-Lokálny index: `lucene-output\consultation4-final`. Jeho konkrétny pôvod je v `index-statistics.tsv` a SHA-256 v `index-inputs.tsv`.
+Lokálny index: `lucene-output\full-20261101-r2`. Jeho konkrétny pôvod je v `index-statistics.tsv` a SHA-256 v `index-inputs.tsv`.
 
 Päť rovnakých textových dopytov. Lokálne a MusicBrainz vyhľadávanie je obmedzené na release-group, Google je všeobecné webové vyhľadávanie. Google môže vrátiť aj Wikipédiu alebo iné domény; preto sa jeho kvalita neposudzuje iba zhodou jedného MusicBrainz URL.
 
@@ -43,3 +48,11 @@ Stav: **porovnanie NIE JE úplné; chýbajúce Google výsledky treba doplniť m
 Pôvodné externé výsledky, dátumy, search URL a spôsob záznamu sú v `results.tsv`. CAPTCHA nie je nula relevantných výsledkov a nenahrádza sa výsledkami iného vyhľadávača. Poradie Google môže závisieť od času, lokality a personalizácie. Nezrovnávame čas lokálneho searcher.search s časom celej webovej požiadavky.
 
 Interpretácia: náš systém vracia štruktúrované hudobné entity a má presné filtre, wiki kontext a podobných interpretov. Google má širšie pokrytie webu; MusicBrainz používa vlastné indexovanie, skórovanie a korpus. Konkrétne poradia v tabuľke sú pozorovania, nie všeobecné tvrdenie o lepšom vyhľadávači.
+
+## Reprodukcia, testy a odovzdanie
+
+`run-full-project.ps1` vykoná download → full Spark → Lucene → párovú a podobnostnú evaluáciu → externé porovnanie → tieto reporty → ZIP. Súborový priebeh je v run-status.tsv. Index a dátové výstupy musia mať COMPLETE. Nedokončený beh sa nevydáva za úspešný. Reprodukčné príkazy sú v FULL-PROJECT.md.
+
+Overenia: test-project.ps1 (offline), test-spark.ps1 (XML, Column regexy, redirect, left join, nerelevantné stránky, chybný XML záznam). SHA-256 TSV chráni zhodu indexu a evaluácie.
+
+GitHub: https://github.com/lucyy03/VINF . Zdrojový ZIP vytvára package-project.ps1 bez veľkého korpusu, dumpu, cache a súkromných poznámok. Stav publikovania na GitHub/wiki treba overiť osobitne; lokálna existencia reportu nie je dôkaz publikovania.

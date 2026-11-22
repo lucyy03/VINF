@@ -7,7 +7,8 @@ param(
     [switch]$StageCrawl,
     [string]$CrawlArchive,
     [string]$FullDumpManifest,
-    [string]$ApplicationJar = 'target/musicbrainz-crawler-1.0.jar'
+    [string]$ApplicationJar = 'target/musicbrainz-crawler-1.0.jar',
+    [string]$DriverMemory = '7g'
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -64,14 +65,11 @@ try {
         $crawl = 'file:///tmp/musicbrainz-crawl'
         Write-Output "Staging source: $CrawlDirectory; archive: $relativeArchive"
     }
-    $xmlJars = @('spark-xml_2.12-0.18.0.jar','xmlschema-core-2.3.0.jar','txw2-3.0.2.jar','scala-collection-compat_2.12-2.7.0.jar')
-    foreach ($jar in $xmlJars) { if (-not (Test-Path -LiteralPath (Join-Path $root "target/spark-runtime/$jar"))) { throw "Missing runtime jar: $jar; rerun without -SkipBuild" } }
-    $jars = ($xmlJars | ForEach-Object { "/work/target/spark-runtime/$_" }) -join ','
     # Spark master/parallelism/serializer/timezone/resources are defined in Java.
     $fullArguments = @()
-    if ($FullDumpManifest) { $fullArguments = @('default','xml',(In-Container $FullDumpManifest)) }
+    if ($FullDumpManifest) { $fullArguments = @('default','columns',(In-Container $FullDumpManifest)) }
     $application = In-Container $ApplicationJar
-    & docker run --rm --user 0 --mount "type=bind,source=$root,target=/work,readonly" --mount "type=bind,source=$outputRoot,target=/results" @extraDocker musicbrainz-spark:3.5.8-java17 --jars $jars --class MusicBrainzSpark $application $crawl $wiki "file:///results/$OutputName" @fullArguments
+    & docker run --rm --user 0 --mount "type=bind,source=$root,target=/work,readonly" --mount "type=bind,source=$outputRoot,target=/results" @extraDocker musicbrainz-spark:3.5.8-java17 --driver-memory $DriverMemory --class MusicBrainzSpark $application $crawl $wiki "file:///results/$OutputName" @fullArguments
     if ($LASTEXITCODE -ne 0) { throw 'Spark failed. Inspect the log and extraction_audit. Use a new output directory on retry.' }
     Get-Content -LiteralPath (Join-Path $outputRoot "$OutputName/statistics.tsv")
 } finally {

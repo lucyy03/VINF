@@ -30,6 +30,8 @@ $wiki = @'
 }}
 '''We Got It 4 Cheap''' is a synthetic fixture article.</text></revision></page>
 <page><title>Talk:Radiohead</title><ns>1</ns><id>103</id><revision><text>Excluded namespace</text></revision></page>
+<page><title>Moved Page</title><ns>0</ns><id>105</id><revision><text>Renamed while the dump was written.</text></revision></page>
+<page><title>Moved Page</title><ns>0</ns><id>106</id><revision><text>Same title, newer page id.</text></revision></page>
 <page><title>Unrelated Town</title><ns>0</ns><id>104</id><revision><text>A town. [[Category:Towns]]</text></revision></page>
 </mediawiki>
 '@

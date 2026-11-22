@@ -29,14 +29,23 @@ public final class WikiColumns {
     static Column field(String names) {
         return clean(regexp_extract(col("_text"),"(?ims)^\\s*\\|\\s*(?:"+names+")\\s*=\\s*(.*?)(?=^\\s*\\|\\s*[\\w ]+\\s*=|^}}|\\z)",1));
     }
+    /** XML character references decoded exactly once; &amp; last so &amp;lt; stays the literal text &lt;. */
+    static Column decode(Column value) {
+        Column s=regexp_replace(value,"&quot;","\"");
+        s=regexp_replace(s,"&apos;","'");
+        s=regexp_replace(s,"&lt;","<");
+        s=regexp_replace(s,"&gt;",">");
+        return regexp_replace(s,"&amp;","&");
+    }
     static Dataset<Row> project(Dataset<Row> raw,Collection<String> requestedTitles) {
-        Dataset<Row> text=raw.withColumn("_text",coalesce(col("revision.text._VALUE"),lit("")));
-        // Every page is read. Avoid expensive cleaning of unrelated prose while preserving
-        // every redirect and explicitly requested MB title (including non-music credits).
-        Column candidate=col("_text").rlike(MUSIC_INFOBOX).or(col("_text").rlike("(?im)^\\s*\\|\\s*(?:genre|years_active|current_members|instrument[s]?)\\s*="))
-            .or(col("_text").rlike("(?i)\\[\\[Category:[^\\]\\n]*(?:musical groups|rock groups|music groups|musicians|singers|bands|albums|composers|rappers|record producers)"));
+        // Every page is read. The cheap domain test runs on the still-escaped text (the tested
+        // characters are never XML-escaped); only candidates are decoded and cleaned, while every
+        // redirect and explicitly requested MB title (including non-music credits) keeps its identity.
+        Column candidate=col("raw_text").rlike(MUSIC_INFOBOX).or(col("raw_text").rlike("(?im)^\\s*\\|\\s*(?:genre|years_active|current_members|instrument[s]?)\\s*="))
+            .or(col("raw_text").rlike("(?i)\\[\\[Category:[^\\]\\n]*(?:musical groups|rock groups|music groups|musicians|singers|bands|albums|composers|rappers|record producers)"));
         if(!requestedTitles.isEmpty())candidate=candidate.or(regexp_replace(col("title"),"_"," ").isin(requestedTitles.toArray()));
-        text=text.withColumn("_candidate",candidate);
+        Dataset<Row> text=raw.withColumn("_candidate",candidate)
+            .withColumn("_text",when(col("_candidate"),decode(col("raw_text"))).otherwise(lit("")));
         Map<String,String> fields=new LinkedHashMap<>();
         fields.put("genres","genre");fields.put("origin","origin|birth_place");fields.put("active","years_active");
         fields.put("labels","label");fields.put("artists","artist|associated_acts");fields.put("released","released");
@@ -55,12 +64,10 @@ public final class WikiColumns {
             .when(domain.rlike("^[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(?:/[^\\s]*)?$"),concat(lit("https://"),domain)).otherwise(lit(""))).otherwise(lit("")));
         Column attributes=length(col("genres")).gt(0).and(length(concat(col("active"),col("artists"),col("members"),col("labels"),col("instruments"))).gt(0));
         text=text.withColumn("musical",col("_text").rlike(MUSIC_INFOBOX).or(attributes).or(col("categories").rlike(MUSIC_CATEGORIES)));
-        return text.select(col("id"),col("title"),col("ns"),col("redirect._title").alias("redirect_title"),col("_corrupt_record"),
-            col("revision").isNotNull().alias("has_revision"),col("genres"),col("origin"),col("active"),col("labels"),col("artists"),
+        return text.select(col("id"),col("title"),col("ns"),col("redirect_title"),col("has_revision"),col("genres"),col("origin"),col("active"),col("labels"),col("artists"),
             col("released"),col("categories"),col("summary"),col("members"),col("pastMembers"),col("instruments"),col("website"),col("musical"));
     }
     static WikiRegex.Page page(Row row) {
-        if(row.getAs("_corrupt_record")!=null)throw new IllegalArgumentException("Corrupt Wikipedia XML record");
         Long ns=row.getAs("ns"),id=row.getAs("id");String title=row.getAs("title");
         if(ns==null||id==null||title==null)throw new IllegalArgumentException("Missing Wikipedia identity");
         if(ns!=0)return null;

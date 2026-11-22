@@ -18,3 +18,12 @@ lucene-results/baseline.tsv
 evaluation-results/**/raw/
 full-results/**/baseline.tsv
 full-results/**/runner.lock
+
+# Replaced/unused files kept on disk but outside the build and git
+/_unused/
+
+/target/
+
+
+# Osobné finálne dokumenty (iba lokálne)
+/ODOVZDANIE-2-FINAL.md

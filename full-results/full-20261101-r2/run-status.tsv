@@ -1,0 +1,5 @@
+time_utc	stage	state	detail
+2026-11-22T01:13:58.6314554Z	build	RUNNING	Java17 Spark profile and frozen application classes
+2026-11-22T01:14:58.6694303Z	download	RUNNING	ALL 71 XML shards; pinned snapshot; no pilot subset
+2026-11-22T01:14:58.7249788Z	download	COMPLETE	All expected files present and recorded
+2026-11-22T01:14:58.8532921Z	spark	RUNNING	spark-output/full-20261101-r2

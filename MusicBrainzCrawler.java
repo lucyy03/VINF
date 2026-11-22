@@ -1,9 +1,5 @@
 import java.io.IOException;
 import java.io.StringReader;
-import javax.swing.text.MutableAttributeSet;
-import javax.swing.text.html.HTML;
-import javax.swing.text.html.HTMLEditorKit;
-import javax.swing.text.html.parser.ParserDelegator;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -1523,28 +1519,24 @@ public class MusicBrainzCrawler {
         }
     }
 
+    /** REGEX-only link extraction: comments, scripts and styles are removed, then every anchor href is read. */
+    private static final Pattern INERT_HTML = Pattern.compile("(?is)<!--.*?-->|<script\\b.*?</script\\s*>|<style\\b.*?</style\\s*>");
+    private static final Pattern ANCHOR_HREF = Pattern.compile(
+        "(?is)<a\\b[^>]*?\\bhref\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'>]+))");
+
     private static Set<String> extractLinks(
         String html,
         String currentUrl
     ) {
         Set<String> links =
             new LinkedHashSet<>();
-
-        try {
-            new ParserDelegator().parse(new StringReader(html), new HTMLEditorKit.ParserCallback() {
-                @Override
-                public void handleStartTag(HTML.Tag tag, MutableAttributeSet attrs, int position) {
-                    if (tag == HTML.Tag.A) {
-                        Object href = attrs.getAttribute(HTML.Attribute.HREF);
-                        String normalized = href == null ? null : normalizeUrl(currentUrl, href.toString());
-                        if (normalized != null) links.add(normalized);
-                    }
-                }
-            }, true);
-        } catch (IOException e) {
-            throw new IllegalStateException("Could not parse HTML", e);
+        Matcher anchor = ANCHOR_HREF.matcher(INERT_HTML.matcher(html).replaceAll(" "));
+        while (anchor.find()) {
+            String href = anchor.group(1) != null ? anchor.group(1)
+                : anchor.group(2) != null ? anchor.group(2) : anchor.group(3);
+            String normalized = normalizeUrl(currentUrl, MusicBrainzRegexExtractor.decode(href).trim());
+            if (normalized != null) links.add(normalized);
         }
-
         return links;
     }
 
