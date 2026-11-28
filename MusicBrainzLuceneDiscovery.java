@@ -38,11 +38,29 @@ public final class MusicBrainzLuceneDiscovery {
     }
     static QueryParser musicParser(org.apache.lucene.analysis.Analyzer analyzer) {
         Map<String,Float> weights=new LinkedHashMap<>();
-        weights.put("name",4f);weights.put("artist_credit",3f);weights.put("genres",2f);
+        weights.put("name",10f);weights.put("artist_credit",5f);weights.put("genres",2f);
         weights.put("wiki_title",2f);weights.put("wiki_genres",2f);
+        weights.put("wiki_artists",2f);weights.put("wiki_origin",1f);weights.put("wiki_labels",1f);
+        weights.put("wiki_instruments",1f);weights.put("wiki_years_active",1f);weights.put("wiki_released",1f);
         weights.put("wiki_current_members",1f);weights.put("wiki_past_members",1f);
         weights.put("wiki_summary",.35f);weights.put("wiki_categories",.2f);
         return new MultiFieldQueryParser(weights.keySet().toArray(String[]::new),analyzer,weights);
+    }
+    /** Boost a complete indexed title together with an artist-credit match in the query. */
+    static Query boostExactTitleAndArtist(Query original,String text,org.apache.lucene.analysis.Analyzer analyzer) throws Exception {
+        String normalized=normalized(text);
+        if(normalized.isBlank())return original;
+        String[] tokens=normalized.split(" ");
+        if(tokens.length<2 || tokens.length>12)return original;
+        var titles=new BooleanQuery.Builder();
+        for(int i=0;i<tokens.length;i++)for(int j=i+1;j<=tokens.length;j++)
+            titles.add(new TermQuery(new Term("name_key",String.join(" ",Arrays.copyOfRange(tokens,i,j)))),BooleanClause.Occur.SHOULD);
+        var artistParser=new QueryParser("artist_credit",analyzer);artistParser.setDefaultOperator(QueryParser.Operator.OR);
+        Query artist=artistParser.parse(QueryParser.escape(text));
+        Query both=new BooleanQuery.Builder().add(new ConstantScoreQuery(titles.build()),BooleanClause.Occur.MUST)
+            .add(new ConstantScoreQuery(artist),BooleanClause.Occur.MUST).build();
+        return new BooleanQuery.Builder().add(original,BooleanClause.Occur.MUST)
+            .add(new BoostQuery(both,40f),BooleanClause.Occur.SHOULD).build();
     }
     static int seed(MusicBrainzLucene index,String text) throws IOException {
         String field=text.startsWith("https://musicbrainz.org/")?"source_url":"name_key";

@@ -1,0 +1,61 @@
+query_id	query	engine	hits_at_10	precision_at_10	recall_at_10	reciprocal_rank	search_ms
+homework	Daft Punk Homework	classic	9	0.1	1.0	0.3333333333333333	0.7588
+homework	Daft Punk Homework	smooth	9	0.1	1.0	0.3333333333333333	0.6308
+homework	Daft Punk Homework	bm25_base	9	0.1	1.0	0.5	4.3659
+homework	Daft Punk Homework	bm25_wiki	10	0.1	1.0	0.5	18.7594
+homework	Daft Punk Homework	bm25_music	10	0.1	1.0	1.0	41.4716
+discovery	Daft Punk Discovery	classic	10	0.1	1.0	0.5	0.6045
+discovery	Daft Punk Discovery	smooth	10	0.1	1.0	0.5	0.5352
+discovery	Daft Punk Discovery	bm25_base	10	0.1	1.0	0.5	1.5601
+discovery	Daft Punk Discovery	bm25_wiki	10	0.1	1.0	1.0	8.3484
+discovery	Daft Punk Discovery	bm25_music	10	0.1	1.0	1.0	26.1834
+nina	Nina Simone Little Girl Blue	classic	3	0.1	1.0	0.5	0.3876
+nina	Nina Simone Little Girl Blue	smooth	3	0.1	1.0	0.5	0.3843
+nina	Nina Simone Little Girl Blue	bm25_base	3	0.1	1.0	1.0	0.7422
+nina	Nina Simone Little Girl Blue	bm25_wiki	4	0.1	1.0	1.0	8.3684
+nina	Nina Simone Little Girl Blue	bm25_music	4	0.1	1.0	1.0	71.3685
+metallica	Metallica Master of Puppets	classic	10	0.1	0.5	1.0	1.9286
+metallica	Metallica Master of Puppets	smooth	10	0.1	0.5	1.0	2.247
+metallica	Metallica Master of Puppets	bm25_base	10	0.2	1.0	1.0	0.925
+metallica	Metallica Master of Puppets	bm25_wiki	10	0.2	1.0	1.0	7.2868
+metallica	Metallica Master of Puppets	bm25_music	10	0.2	1.0	1.0	48.8553
+radiohead	Radiohead OK Computer	classic	6	0.1	1.0	1.0	0.352
+radiohead	Radiohead OK Computer	smooth	6	0.1	1.0	1.0	0.4705
+radiohead	Radiohead OK Computer	bm25_base	6	0.1	1.0	1.0	0.5354
+radiohead	Radiohead OK Computer	bm25_wiki	10	0.1	1.0	0.3333333333333333	10.8908
+radiohead	Radiohead OK Computer	bm25_music	10	0.1	1.0	1.0	24.8094
+lemonade	Beyoncé Lemonade	classic	3	0.1	1.0	1.0	0.255
+lemonade	Beyoncé Lemonade	smooth	3	0.1	1.0	1.0	0.337
+lemonade	Beyoncé Lemonade	bm25_base	3	0.1	1.0	1.0	0.3984
+lemonade	Beyoncé Lemonade	bm25_wiki	10	0.1	1.0	1.0	6.3077
+lemonade	Beyoncé Lemonade	bm25_music	10	0.1	1.0	1.0	15.9105
+damn	Kendrick Lamar DAMN	classic	3	0.1	1.0	0.3333333333333333	0.2929
+damn	Kendrick Lamar DAMN	smooth	3	0.1	1.0	0.3333333333333333	0.4138
+damn	Kendrick Lamar DAMN	bm25_base	3	0.1	1.0	0.3333333333333333	0.3114
+damn	Kendrick Lamar DAMN	bm25_wiki	5	0.1	1.0	0.3333333333333333	6.5065
+damn	Kendrick Lamar DAMN	bm25_music	5	0.1	1.0	1.0	33.5828
+wiki_sinatra	Sinatra conductor	classic	0	0.0	0.0	0.0	0.0036
+wiki_sinatra	Sinatra conductor	smooth	0	0.0	0.0	0.0	0.0024
+wiki_sinatra	Sinatra conductor	bm25_base	0	0.0	0.0	0.0	0.1734
+wiki_sinatra	Sinatra conductor	bm25_wiki	1	0.1	1.0	1.0	15.7758
+wiki_sinatra	Sinatra conductor	bm25_music	1	0.1	1.0	1.0	20.0931
+wiki_dowland	John Dowland lutenist	classic	0	0.0	0.0	0.0	0.1903
+wiki_dowland	John Dowland lutenist	smooth	0	0.0	0.0	0.0	0.1955
+wiki_dowland	John Dowland lutenist	bm25_base	0	0.0	0.0	0.0	0.114
+wiki_dowland	John Dowland lutenist	bm25_wiki	2	0.1	1.0	1.0	10.5548
+wiki_dowland	John Dowland lutenist	bm25_music	2	0.1	1.0	1.0	30.4046
+wiki_radiohead	Radiohead Abingdon	classic	0	0.0	0.0	0.0	0.087
+wiki_radiohead	Radiohead Abingdon	smooth	0	0.0	0.0	0.0	0.0934
+wiki_radiohead	Radiohead Abingdon	bm25_base	0	0.0	0.0	0.0	0.2062
+wiki_radiohead	Radiohead Abingdon	bm25_wiki	8	0.1	1.0	0.16666666666666666	6.4672
+wiki_radiohead	Radiohead Abingdon	bm25_music	8	0.1	1.0	1.0	11.9654
+wiki_weezer	Weezer Rivers	classic	0	0.0	0.0	0.0	0.0021
+wiki_weezer	Weezer Rivers	smooth	0	0.0	0.0	0.0	0.0019
+wiki_weezer	Weezer Rivers	bm25_base	0	0.0	0.0	0.0	0.1767
+wiki_weezer	Weezer Rivers	bm25_wiki	1	0.1	1.0	1.0	6.1359
+wiki_weezer	Weezer Rivers	bm25_music	1	0.1	1.0	1.0	13.1462
+wiki_snoop	Calvin Broadus Snoop Dogg	classic	0	0.0	0.0	0.0	0.0399
+wiki_snoop	Calvin Broadus Snoop Dogg	smooth	0	0.0	0.0	0.0	0.0364
+wiki_snoop	Calvin Broadus Snoop Dogg	bm25_base	0	0.0	0.0	0.0	0.3542
+wiki_snoop	Calvin Broadus Snoop Dogg	bm25_wiki	2	0.1	1.0	1.0	7.5938
+wiki_snoop	Calvin Broadus Snoop Dogg	bm25_music	2	0.1	1.0	1.0	84.1812

@@ -50,6 +50,20 @@ public class LuceneChecks {
             equal("https://musicbrainz.org/artist/c",index.search(index.parse("Signal Band","music",false,false,true,null,null),10).hits().get(0).url());
         }
     }
+    static void titleRankingChecks(Path root) throws Exception {
+        Files.createDirectory(root); Files.writeString(root.resolve("COMPLETE"),"synthetic\n");
+        var target=Map.of("page_id","1","source_url","https://musicbrainz.org/release-group/target","entity_type","release-group","name","Homework","artist_credit","Daft Punk");
+        var distracting=Map.of("page_id","2","source_url","https://musicbrainz.org/release-group/other","entity_type","release-group","name","Daft Club","artist_credit","Daft Punk");
+        var extra=new HashMap<>(distracting); extra.put("wiki_id","44"); extra.put("wiki_summary","Daft Punk Homework Homework Homework");
+        var columns=new ArrayList<>(MusicBrainzLuceneData.ENTITY);columns.addAll(MusicBrainzLuceneData.WIKI);
+        table(root,"entities",List.of(row(target,MusicBrainzLuceneData.ENTITY),row(distracting,MusicBrainzLuceneData.ENTITY)));
+        table(root,"enriched_entities",List.of(row(target,columns),row(extra,columns)));table(root,"release_events",List.of());
+        MusicBrainzLucene.build(root,root.resolve("index"));
+        try(var index=new MusicBrainzLucene(root.resolve("index"))) {
+            var result=index.search(index.parse("Daft Punk Homework","music",false,false,false,null,null),10);
+            equal(result.hits().get(0).url(),target.get("source_url"));
+        }
+    }
     public static void main(String[] args) throws Exception {
         Path root=Files.createTempDirectory(Path.of("target"),"java-lucene-checks-");
         try {
@@ -86,6 +100,34 @@ public class LuceneChecks {
                 fails(()->index.parse("OK","all_text",false,false,false,2000,1990));
                 fails(()->index.search(index.parse("OK","name",false,false,false,null,null),0));
             }
+            var wikiColumns=MusicBrainzLuceneData.words("wiki_id wiki_title redirect wiki_genres wiki_origin wiki_years_active wiki_labels wiki_artists wiki_released wiki_categories wiki_summary wiki_current_members wiki_past_members wiki_instruments wiki_website");
+            table(root,"wiki_pages",List.of(row(Map.of("wiki_id","42","wiki_title","Unique wiki musician","wiki_summary","distinctive theremin"),wikiColumns),row(Map.of("wiki_id","43","wiki_title","Alias","redirect","Unique wiki musician"),wikiColumns)));
+            Path wikiIndex=root.resolve("wiki-index"); MusicBrainzLucene.build(root,wikiIndex,true);
+            try(var index=new MusicBrainzLucene(wikiIndex)) {
+                var hits=index.search(index.parse("theremin","music",false,false,false,null,null),10).hits();
+                equal(hits.size(),1); equal(hits.get(0).type(),"wiki"); equal(hits.get(0).url(),"https://en.wikipedia.org/?curid=42");
+                equal(index.reader.numDocs(),3);
+                equal(index.search(MusicBrainzLucene.scope(index.parse("theremin","music",false,false,false,null,null),"musicbrainz"),10).hits().size(),0);
+                equal(index.search(MusicBrainzLucene.scope(index.parse("theremin","music",false,false,false,null,null),"wiki"),10).hits().size(),1);
+                fails(()->MusicBrainzLucene.scope(index.parse("theremin","music",false,false,false,null,null),"bad"));
+            }
+            Path inferred=root.resolve("inferred"); Files.createDirectory(inferred); Files.writeString(inferred.resolve("COMPLETE"),"test\n");
+            table(root,"joined_pairs",List.of("https://musicbrainz.org/release/a\t10"));
+            MusicBrainzLuceneData.tsv(inferred.resolve("source_fingerprint.tsv"),List.of("path","sha256"),MusicBrainzLuceneData.fingerprintJoinSource(root));
+            var inferredColumns=new ArrayList<>(List.of("source_url"));inferredColumns.addAll(MusicBrainzLuceneData.WIKI);
+            var inferredRow=Map.of("source_url",b.get("source_url"),"evidence_url","inferred:exact_artist_title_music_category","wiki_id","99","wiki_title","Computer OK","wiki_summary","unusual theremin");
+            table(inferred,"joined_evidence",List.of(row(inferredRow,inferredColumns)));
+            var augmented=MusicBrainzLuceneData.documents(root,inferred);
+            equal(augmented.stream().filter(e->e.first("source_url").equals(b.get("source_url"))).findFirst().orElseThrow().first("wiki_id"),"99");
+            Path inferredIndex=root.resolve("inferred-index");MusicBrainzLucene.build(root,inferredIndex,false,inferred);
+            try(var index=new MusicBrainzLucene(inferredIndex)) {
+                equal(index.search(index.parse("theremin","wiki_summary",false,false,false,null,null),10).hits().get(0).url(),b.get("source_url"));
+            }
+            table(inferred,"joined_evidence",List.of(row(inferredRow,inferredColumns),row(inferredRow,inferredColumns)));
+            fails(()->MusicBrainzLuceneData.documents(root,inferred));
+            table(inferred,"joined_evidence",List.of(row(inferredRow,inferredColumns)));
+            Files.writeString(inferred.resolve("source_fingerprint.tsv"),"path\tsha256\nCOMPLETE\tincorrect\n");
+            fails(()->MusicBrainzLuceneData.documents(root,inferred));
             fails(()->MusicBrainzLucene.build(root,indexPath));
             Files.delete(root.resolve("COMPLETE"));fails(()->MusicBrainzLuceneData.documents(root));Files.writeString(root.resolve("COMPLETE"),"test\n");
             Files.writeString(root.resolve("entities/part-00000"),"bad\n");fails(()->MusicBrainzLuceneData.documents(root));
@@ -99,6 +141,7 @@ public class LuceneChecks {
             var m=LuceneEvaluation.measure("q","q","e",List.of("irrelevant","target"),Set.of("target"),1);
             equal(m.precision(),.1);equal(m.recall(),1.0);equal(m.rr(),.5);
             discoveryChecks(root.resolve("discovery"));
+            titleRankingChecks(root.resolve("ranking"));
             System.out.println("Java Lucene checks passed: "+checks+" assertions (adapter, real index, Boolean/Phrase/Fuzzy/Range, input validation and evaluation metrics).");
         } finally {
             // Only the exact temporary directory created above is traversed.

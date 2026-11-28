@@ -91,3 +91,36 @@ po zahriatí. `summary.tsv` priemery a MRR, `results.tsv` skutočné poradia a U
 Surové skóre rôznych modelov sa neporovnáva. `baseline.tsv` je obnoviteľný
 medzivýstup v gitignore. Samostatná podobnostná evaluácia má 4 otázky a 9 ručne
 označených cieľov; neoznačený výsledok automaticky neznamená zlú hudobnú podobnosť.
+
+### Samostatné hudobné články Wikipédie (voliteľné)
+
+Existujúci Spark výstup `wiki_pages` možno indexovať aj ako samostatné dokumenty, bez opätovného spracovania dumpu:
+
+```powershell
+.\run-lucene.ps1 build --spark spark-output/full-20261101-r2 --index lucene-output/wiki-expanded --include-wiki
+.\run-lucene.ps1 search --index lucene-output/wiki-expanded --type wiki --query "theremin"
+```
+
+Výsledky typu `wiki` odkazujú na stabilné Wikipedia `curid` a sú nezávislé články, nie automaticky prepojené MusicBrainz entity. Presmerovania sa vynechávajú. Index zahŕňa len články už uložené v `wiki_pages`, ktorých výber má obmedzenia extrakcie. Ak má článok aj MusicBrainz náprotivok, môže sa zobraziť dvakrát. Číselné filtre rokov sa na tieto samostatné články nevzťahujú. Vo výstupe `statistics.tsv` sa počítajú samostatne MusicBrainz a wiki dokumenty. Táto možnosť sama o sebe nezvyšuje počet skutočných prepojení a existujúce metriky evaluácie nemožno preniesť na nový index bez opätovného merania.
+
+### Rozšírené prepájanie názvov a detail výsledkov
+
+Po úplnom Spark exporte sa dá spustiť ďalšia distribuovaná úloha bez opätovného čítania dumpu:
+
+```powershell
+.\run-name-join.ps1 -SparkOutput spark-output/full-20261101-r2 -OutputName name-join-novy
+.\run-lucene.ps1 build --spark spark-output/full-20261101-r2 --inferred spark-output/name-join-novy --include-wiki --index lucene-output/novy-index
+.\run-lucene.ps1 search --index lucene-output/novy-index --details --top 5 --query "Thundercat"
+.\run-lucene.ps1 search --index lucene-output/novy-index --type wiki --details --query "theremin"
+```
+
+`--details` doplní do výstupu a prípadného TSV wiki atribúty a `evidence_url`. Hodnota začínajúca `inferred:` znamená odhad, skutočná URL znamená priamy odkaz. Pri samostatnom wiki dokumente je dôkaz prázdny. Úloha používa iba entity bez priameho prepojenia. Pri interpretoch vyžaduje presnú normalizovanú zhodu názvu, hudobnú kategóriu a zhodu osoba/skupina; vylučuje rovnaké mená interpretov v korpuse. Pri vydaniach a release groups vyžaduje presný názov (bez záverečného wiki rozlišovača), hudobnú kategóriu a presnú zhodu interpreta z infoboxu. Tituly s viacerými kandidátnymi článkami sú v `ambiguous_candidates` a automaticky sa nepreberajú. Sú to heuristiky, nie overená identita; treba preveriť vzorku a nejednoznačné prípady. Článok o diele môže opisovať viac konkrétnych vydaní, preto viac vydaní môže ukazovať na rovnaký článok. Nový výstup používajte len s tým istým zdrojovým Spark exportom.
+
+Pre pôvodný export snapshotu 20261101 vzniklo 2 749 odvodených párov pre 2 749 predtým neprepojených entít. Obsahujú 1 864 rozdielnych wiki ID, z toho 1 852 nebolo medzi pôvodnými priamymi odkazmi. S pôvodnými 560 entitami a 341 wiki ID to predstavuje 3 309 entít a 2 193 rôznych stránok. Toto sú počty automatických spojení, nie ručne potvrdené počty. Ďalších 218 entít má viac kandidátov. Výberová kontrolná vzorka je v `spark-output/name-join-20261128-v2/review-sample.tsv`, so zatiaľ nevyplneným verdiktom.
+
+`--scope all` (predvolené), `--scope musicbrainz` a `--scope wiki` obmedzujú zdroj výsledkov. Vyhľadávanie podobných interpretov má vlastný filter typu a `--scope` neprijíma. Podrobné aktuálne výsledky, obmedzenia a porovnanie oboch rozsahov sú v `ROZSIRENIE-FINAL.md`.
+
+
+### Aktualny index a reprodukcia
+
+Aktualny join je `spark-output/name-join-20261128-v4`, aktualny index `lucene-output/final-submission-20261128`. V2 hodnoty v predchadzajucej sekcii su historicke. Na vybudovanie novej verzie nad hotovym Spark exportom sluzi `./run-expanded.ps1 -SparkOutput spark-output/full-20261101-r2 -RunName novy-beh`. Podozrive datove konflikty su v `birth_year_conflicts`; kandidatov s viacerymi moznostami najdete v `ambiguous_candidates`. Join uklada SHA-256 vstupnych tabuliek a index odmietne nespravny alebo zmeneny zdroj. Stary `run-full-project.ps1` vykonava povodny join; rozsireny postup spusta `run-expanded.ps1`.

@@ -15,6 +15,11 @@ $sourceFiles += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'test-fixtu
 if (Test-Path -LiteralPath (Join-Path $projectRoot 'lucene-results')) {
     $sourceFiles += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'lucene-results') -File -Filter '*.tsv' | Where-Object { $_.Name -ne 'baseline.tsv' })
 }
+$sourceFiles += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'test-fixtures/namejoin') -File -Recurse)
+foreach ($name in @('final-expanded-20261128','final-expanded-musicbrainz-20261128','final-submission-musicbrainz-20261128','final-submission-all-20261128','final-submission-wiki-20261128','ranking-musicbrainz-20261128','ranking-all-20261128','ranking-wiki-20261128')) {
+    $dir = Join-Path $projectRoot "lucene-results/$name"
+    if (Test-Path -LiteralPath $dir) { $sourceFiles += @(Get-ChildItem -LiteralPath $dir -File -Filter '*.tsv' | Where-Object { $_.Name -ne 'baseline.tsv' }) }
+}
 $htmlFixtures = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'test-fixtures/final-sample/html') -File -Filter '*.html')
 foreach ($resultDirectory in @('evaluation-results','full-results')) {
     $resultPath = Join-Path $projectRoot $resultDirectory
@@ -46,7 +51,7 @@ $verify = [System.IO.Compression.ZipFile]::OpenRead($archivePath)
 try {
     if ($verify.Entries.Count -ne $sourceFiles.Count) { throw 'Archive entry count mismatch.' }
     foreach ($entry in $verify.Entries) {
-        if ($entry.FullName -notmatch '^([^/]+\.(java|ps1|md)|pom\.xml|crawl-seeds\.tsv|\.gitattributes|\.gitignore|CONSULTATION-11-11-wiki\.txt|SPARK-VALIDATION\.tsv|spark/([^/]+\.(java|ps1|py|sh|yaml)|Dockerfile)|lucene-(results|similarity-results)/[^/]+\.tsv|(evaluation-results|full-results)/[A-Za-z0-9_./-]+\.(tsv|md|txt)|test-fixtures/[^/]+\.tsv|test-fixtures/final-sample/html/[0-9]+\.html)$') {
+        if ($entry.FullName -notmatch '^([^/]+\.(java|ps1|md)|pom\.xml|crawl-seeds\.tsv|\.gitattributes|\.gitignore|CONSULTATION-11-11-wiki\.txt|SPARK-VALIDATION\.tsv|spark/([^/]+\.(java|ps1|py|sh|yaml)|Dockerfile)|lucene-(results|similarity-results)/[A-Za-z0-9_./-]+\.tsv|(evaluation-results|full-results)/[A-Za-z0-9_./-]+\.(tsv|md|txt)|test-fixtures/[^/]+\.tsv|test-fixtures/namejoin/(COMPLETE|(entities|wiki_pages|joined_pairs|enriched_entities|release_events)/part-[0-9]+)|test-fixtures/final-sample/html/[0-9]+\.html)$') {
             throw "Unexpected archive entry: $($entry.FullName)"
         }
     }

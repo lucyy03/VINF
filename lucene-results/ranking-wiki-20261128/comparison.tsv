@@ -1,0 +1,76 @@
+query_id	query	engine	hits_at_10	precision_at_10	recall_at_10	reciprocal_rank	search_ms
+biggie	The Notorious B.I.G. rapper Brooklyn	classic	0	0.0	0.0	0.0	5.7027
+biggie	The Notorious B.I.G. rapper Brooklyn	smooth	0	0.0	0.0	0.0	4.6166
+biggie	The Notorious B.I.G. rapper Brooklyn	bm25_base	0	0.0	0.0	0.0	6.1899
+biggie	The Notorious B.I.G. rapper Brooklyn	bm25_wiki	10	0.0	0.0	0.0	26.3121
+biggie	The Notorious B.I.G. rapper Brooklyn	bm25_music	10	0.1	1.0	1.0	64.7123
+beauty	Beauty Behind the Madness Weeknd	classic	3	0.0	0.0	0.0	2.3553
+beauty	Beauty Behind the Madness Weeknd	smooth	3	0.0	0.0	0.0	1.4804
+beauty	Beauty Behind the Madness Weeknd	bm25_base	0	0.0	0.0	0.0	0.8124
+beauty	Beauty Behind the Madness Weeknd	bm25_wiki	10	0.1	1.0	1.0	3.9417
+beauty	Beauty Behind the Madness Weeknd	bm25_music	10	0.1	1.0	1.0	56.9877
+reload	Reload Metallica Elektra	classic	0	0.0	0.0	0.0	0.0034
+reload	Reload Metallica Elektra	smooth	0	0.0	0.0	0.0	0.0024
+reload	Reload Metallica Elektra	bm25_base	0	0.0	0.0	0.0	0.1624
+reload	Reload Metallica Elektra	bm25_wiki	10	0.1	1.0	0.5	2.6269
+reload	Reload Metallica Elektra	bm25_music	10	0.1	1.0	1.0	28.1281
+labrinth	Ends Begins Labrinth Columbia	classic	0	0.0	0.0	0.0	0.0301
+labrinth	Ends Begins Labrinth Columbia	smooth	0	0.0	0.0	0.0	0.0278
+labrinth	Ends Begins Labrinth Columbia	bm25_base	0	0.0	0.0	0.0	0.2632
+labrinth	Ends Begins Labrinth Columbia	bm25_wiki	2	0.1	1.0	1.0	2.654
+labrinth	Ends Begins Labrinth Columbia	bm25_music	2	0.1	1.0	1.0	17.062
+ourlove	Our Love Caribou City Slang	classic	0	0.0	0.0	0.0	0.0731
+ourlove	Our Love Caribou City Slang	smooth	0	0.0	0.0	0.0	0.0676
+ourlove	Our Love Caribou City Slang	bm25_base	0	0.0	0.0	0.0	0.2524
+ourlove	Our Love Caribou City Slang	bm25_wiki	3	0.1	1.0	0.5	2.1922
+ourlove	Our Love Caribou City Slang	bm25_music	3	0.1	1.0	1.0	21.9083
+kelis	Kelis Was Here Jive	classic	0	0.0	0.0	0.0	0.0501
+kelis	Kelis Was Here Jive	smooth	0	0.0	0.0	0.0	0.0405
+kelis	Kelis Was Here Jive	bm25_base	0	0.0	0.0	0.0	0.1989
+kelis	Kelis Was Here Jive	bm25_wiki	4	0.1	1.0	1.0	2.407
+kelis	Kelis Was Here Jive	bm25_music	4	0.1	1.0	1.0	24.4483
+creeping	Creeping Death Metallica Lightning	classic	0	0.0	0.0	0.0	0.2085
+creeping	Creeping Death Metallica Lightning	smooth	0	0.0	0.0	0.0	0.1925
+creeping	Creeping Death Metallica Lightning	bm25_base	0	0.0	0.0	0.0	0.251
+creeping	Creeping Death Metallica Lightning	bm25_wiki	2	0.1	1.0	1.0	1.5147
+creeping	Creeping Death Metallica Lightning	bm25_music	2	0.1	1.0	1.0	15.2857
+beyonce	Beyoncé visual album Columbia	classic	0	0.0	0.0	0.0	3.1512
+beyonce	Beyoncé visual album Columbia	smooth	0	0.0	0.0	0.0	2.1634
+beyonce	Beyoncé visual album Columbia	bm25_base	0	0.0	0.0	0.0	0.1689
+beyonce	Beyoncé visual album Columbia	bm25_wiki	10	0.1	1.0	1.0	1.9986
+beyonce	Beyoncé visual album Columbia	bm25_music	10	0.1	1.0	1.0	15.3808
+shakira	Laundry Service Shakira Epic	classic	0	0.0	0.0	0.0	0.0652
+shakira	Laundry Service Shakira Epic	smooth	0	0.0	0.0	0.0	0.0471
+shakira	Laundry Service Shakira Epic	bm25_base	0	0.0	0.0	0.0	0.2557
+shakira	Laundry Service Shakira Epic	bm25_wiki	10	0.1	1.0	1.0	1.8908
+shakira	Laundry Service Shakira Epic	bm25_music	10	0.1	1.0	1.0	16.6743
+sinatra	Come Swing With Me Sinatra	classic	4	0.0	0.0	0.0	0.1481
+sinatra	Come Swing With Me Sinatra	smooth	4	0.0	0.0	0.0	0.1324
+sinatra	Come Swing With Me Sinatra	bm25_base	0	0.0	0.0	0.0	0.3361
+sinatra	Come Swing With Me Sinatra	bm25_wiki	4	0.1	1.0	0.5	2.5985
+sinatra	Come Swing With Me Sinatra	bm25_music	4	0.1	1.0	1.0	34.8055
+rock	Dutty Rock Sean Paul Atlantic	classic	0	0.0	0.0	0.0	0.403
+rock	Dutty Rock Sean Paul Atlantic	smooth	0	0.0	0.0	0.0	0.3258
+rock	Dutty Rock Sean Paul Atlantic	bm25_base	0	0.0	0.0	0.0	0.4079
+rock	Dutty Rock Sean Paul Atlantic	bm25_wiki	8	0.1	1.0	0.25	2.2806
+rock	Dutty Rock Sean Paul Atlantic	bm25_music	8	0.1	1.0	1.0	23.0389
+jazz	Cannonball Adderley saxophonist jazz	classic	0	0.0	0.0	0.0	0.2178
+jazz	Cannonball Adderley saxophonist jazz	smooth	0	0.0	0.0	0.0	0.2086
+jazz	Cannonball Adderley saxophonist jazz	bm25_base	0	0.0	0.0	0.0	0.1803
+jazz	Cannonball Adderley saxophonist jazz	bm25_wiki	10	0.0	0.0	0.0	3.0351
+jazz	Cannonball Adderley saxophonist jazz	bm25_music	10	0.1	1.0	0.3333333333333333	20.3813
+thinlizzy	Thin Lizzy Irish rock Dublin	classic	0	0.0	0.0	0.0	1.1173
+thinlizzy	Thin Lizzy Irish rock Dublin	smooth	0	0.0	0.0	0.0	0.3377
+thinlizzy	Thin Lizzy Irish rock Dublin	bm25_base	0	0.0	0.0	0.0	0.404
+thinlizzy	Thin Lizzy Irish rock Dublin	bm25_wiki	10	0.1	1.0	0.14285714285714285	2.3646
+thinlizzy	Thin Lizzy Irish rock Dublin	bm25_music	10	0.1	1.0	0.5	93.2528
+producer	Benny Blanco record producer	classic	0	0.0	0.0	0.0	0.0145
+producer	Benny Blanco record producer	smooth	0	0.0	0.0	0.0	0.0136
+producer	Benny Blanco record producer	bm25_base	0	0.0	0.0	0.0	0.2085
+producer	Benny Blanco record producer	bm25_wiki	10	0.0	0.0	0.0	6.3112
+producer	Benny Blanco record producer	bm25_music	10	0.1	1.0	1.0	15.2776
+quota	The Quota Jimmy Heath Riverside	classic	0	0.0	0.0	0.0	0.5934
+quota	The Quota Jimmy Heath Riverside	smooth	0	0.0	0.0	0.0	0.5762
+quota	The Quota Jimmy Heath Riverside	bm25_base	0	0.0	0.0	0.0	0.215
+quota	The Quota Jimmy Heath Riverside	bm25_wiki	1	0.1	1.0	1.0	3.5629
+quota	The Quota Jimmy Heath Riverside	bm25_music	1	0.1	1.0	1.0	21.8434

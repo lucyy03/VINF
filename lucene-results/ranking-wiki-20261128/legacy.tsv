@@ -1,0 +1,41 @@
+query_id	method	rank	score	source_url	search_ms
+biggie	classic	0	0		5.7027
+biggie	smooth	0	0		4.6166
+beauty	classic	1	0.7416324720687276	https://musicbrainz.org/release-group/a85b8aff-fcbc-4431-95ba-d8c20bbfb77e	2.3553
+beauty	classic	2	0.6602093053378073	https://musicbrainz.org/release/8ee1ee84-e5a5-43dd-b689-e6a34da54393	2.3553
+beauty	classic	3	0.637381689374693	https://musicbrainz.org/release/44ae223a-3963-415f-8a35-8958543fd576	2.3553
+beauty	smooth	1	0.7367156629310982	https://musicbrainz.org/release-group/a85b8aff-fcbc-4431-95ba-d8c20bbfb77e	1.4804
+beauty	smooth	2	0.6626427100285245	https://musicbrainz.org/release/8ee1ee84-e5a5-43dd-b689-e6a34da54393	1.4804
+beauty	smooth	3	0.6399774379345942	https://musicbrainz.org/release/44ae223a-3963-415f-8a35-8958543fd576	1.4804
+reload	classic	0	0		0.0034
+reload	smooth	0	0		0.0024
+labrinth	classic	0	0		0.0301
+labrinth	smooth	0	0		0.0278
+ourlove	classic	0	0		0.0731
+ourlove	smooth	0	0		0.0676
+kelis	classic	0	0		0.0501
+kelis	smooth	0	0		0.0405
+creeping	classic	0	0		0.2085
+creeping	smooth	0	0		0.1925
+beyonce	classic	0	0		3.1512
+beyonce	smooth	0	0		2.1634
+shakira	classic	0	0		0.0652
+shakira	smooth	0	0		0.0471
+sinatra	classic	1	0.7346311708268917	https://musicbrainz.org/release-group/1f480563-02fb-4c5d-9a9a-c0e2f6c113ec	0.1481
+sinatra	classic	2	0.6380896590547678	https://musicbrainz.org/release-group/6a5725e6-b6fc-3d6d-af58-c3fb25115796	0.1481
+sinatra	classic	3	0.6098750120820389	https://musicbrainz.org/release/e9156f37-b241-4943-9e17-9fb0246ad8f0	0.1481
+sinatra	classic	4	0.5883082892065515	https://musicbrainz.org/release-group/32bedf9b-b7cc-3dd7-8836-b2a913245c28	0.1481
+sinatra	smooth	1	0.7357961310175491	https://musicbrainz.org/release-group/1f480563-02fb-4c5d-9a9a-c0e2f6c113ec	0.1324
+sinatra	smooth	2	0.637519004347589	https://musicbrainz.org/release-group/6a5725e6-b6fc-3d6d-af58-c3fb25115796	0.1324
+sinatra	smooth	3	0.6170715599793465	https://musicbrainz.org/release/e9156f37-b241-4943-9e17-9fb0246ad8f0	0.1324
+sinatra	smooth	4	0.58836843634368	https://musicbrainz.org/release-group/32bedf9b-b7cc-3dd7-8836-b2a913245c28	0.1324
+rock	classic	0	0		0.403
+rock	smooth	0	0		0.3258
+jazz	classic	0	0		0.2178
+jazz	smooth	0	0		0.2086
+thinlizzy	classic	0	0		1.1173
+thinlizzy	smooth	0	0		0.3377
+producer	classic	0	0		0.0145
+producer	smooth	0	0		0.0136
+quota	classic	0	0		0.5934
+quota	smooth	0	0		0.5762

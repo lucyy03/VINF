@@ -1,0 +1,99 @@
+query_id	method	rank	score	source_url	search_ms
+homework	classic	1	0.665847368808563	https://musicbrainz.org/release-group/b7a7b524-e29a-4d8e-a7f5-ffbcea5a38e4	0.8806
+homework	classic	2	0.6095741885870422	https://musicbrainz.org/release/667ad3a9-d7bf-4477-92b3-9d82d9780f32	0.8806
+homework	classic	3	0.609193062519367	https://musicbrainz.org/release-group/00054665-89fa-33d5-a8f0-1728ea8c32c3	0.8806
+homework	classic	4	0.6045081145901698	https://musicbrainz.org/release-group/1ed45c8c-9abd-4ec3-9ff6-43d264f0e6b7	0.8806
+homework	classic	5	0.5486635484262817	https://musicbrainz.org/release/a4ec6652-4999-4a86-9eb5-ae1e88ec1ee3	0.8806
+homework	classic	6	0.5402847704768667	https://musicbrainz.org/release/770b9b80-10e1-4297-b1fd-46ad0dbb0305	0.8806
+homework	classic	7	0.5169860787226759	https://musicbrainz.org/release/2b162f60-fd33-485c-a0e8-6622c2e435ca	0.8806
+homework	classic	8	0.5051854511418383	https://musicbrainz.org/release/647d7016-2683-42c6-b027-83114a7c3eec	0.8806
+homework	classic	9	0.4551767551738853	https://musicbrainz.org/release/0bf152ba-ac90-45d6-9e08-59d712eb2cb5	0.8806
+homework	smooth	1	0.6638924760371037	https://musicbrainz.org/release-group/b7a7b524-e29a-4d8e-a7f5-ffbcea5a38e4	0.7082
+homework	smooth	2	0.6076206022588885	https://musicbrainz.org/release/667ad3a9-d7bf-4477-92b3-9d82d9780f32	0.7082
+homework	smooth	3	0.60733159611508	https://musicbrainz.org/release-group/00054665-89fa-33d5-a8f0-1728ea8c32c3	0.7082
+homework	smooth	4	0.6033212587240565	https://musicbrainz.org/release-group/1ed45c8c-9abd-4ec3-9ff6-43d264f0e6b7	0.7082
+homework	smooth	5	0.5568107957025815	https://musicbrainz.org/release/a4ec6652-4999-4a86-9eb5-ae1e88ec1ee3	0.7082
+homework	smooth	6	0.5474089471942457	https://musicbrainz.org/release/770b9b80-10e1-4297-b1fd-46ad0dbb0305	0.7082
+homework	smooth	7	0.5230703041556873	https://musicbrainz.org/release/2b162f60-fd33-485c-a0e8-6622c2e435ca	0.7082
+homework	smooth	8	0.5106812854849997	https://musicbrainz.org/release/647d7016-2683-42c6-b027-83114a7c3eec	0.7082
+homework	smooth	9	0.4590572866761561	https://musicbrainz.org/release/0bf152ba-ac90-45d6-9e08-59d712eb2cb5	0.7082
+discovery	classic	1	0.7922052843806942	https://musicbrainz.org/release-group/be3df8a5-39cb-4a8c-bb17-a079b13faf74	0.3565
+discovery	classic	2	0.6246259479131485	https://musicbrainz.org/release-group/48117b90-a16e-34ca-a514-19c702df1158	0.3565
+discovery	classic	3	0.5923167697701807	https://musicbrainz.org/release-group/1ed45c8c-9abd-4ec3-9ff6-43d264f0e6b7	0.3565
+discovery	classic	4	0.5783888285284661	https://musicbrainz.org/release/ebace3d6-1193-4840-b395-ddfa1232c62a	0.3565
+discovery	classic	5	0.5652154586144036	https://musicbrainz.org/release/bd3bb36e-16c8-438f-850e-dfbf4d1478f0	0.3565
+discovery	classic	6	0.5468935441229001	https://musicbrainz.org/release-group/2292c05e-299a-4c03-8688-3bf3d0a01277	0.3565
+discovery	classic	7	0.5375984421893566	https://musicbrainz.org/release/a4ec6652-4999-4a86-9eb5-ae1e88ec1ee3	0.3565
+discovery	classic	8	0.4868409799384731	https://musicbrainz.org/release-group/5dc6c3e9-ee5b-4043-945a-ab8b87d57a88	0.3565
+discovery	classic	9	0.47949610705920515	https://musicbrainz.org/release/d073287b-d1bd-4f11-a933-a4386f8cf701	0.3565
+discovery	classic	10	0.4589915866867002	https://musicbrainz.org/release/f3b06083-57ef-4909-aee8-da2e4f3cfcdf	0.3565
+discovery	smooth	1	0.7915501942259419	https://musicbrainz.org/release-group/be3df8a5-39cb-4a8c-bb17-a079b13faf74	0.2096
+discovery	smooth	2	0.623105827336948	https://musicbrainz.org/release-group/48117b90-a16e-34ca-a514-19c702df1158	0.2096
+discovery	smooth	3	0.592010199064145	https://musicbrainz.org/release-group/1ed45c8c-9abd-4ec3-9ff6-43d264f0e6b7	0.2096
+discovery	smooth	4	0.577473485749512	https://musicbrainz.org/release/ebace3d6-1193-4840-b395-ddfa1232c62a	0.2096
+discovery	smooth	5	0.5747903673575329	https://musicbrainz.org/release/bd3bb36e-16c8-438f-850e-dfbf4d1478f0	0.2096
+discovery	smooth	6	0.5463717136407388	https://musicbrainz.org/release/a4ec6652-4999-4a86-9eb5-ae1e88ec1ee3	0.2096
+discovery	smooth	7	0.5462196041273707	https://musicbrainz.org/release-group/2292c05e-299a-4c03-8688-3bf3d0a01277	0.2096
+discovery	smooth	8	0.48948413952173536	https://musicbrainz.org/release-group/5dc6c3e9-ee5b-4043-945a-ab8b87d57a88	0.2096
+discovery	smooth	9	0.4847186134066386	https://musicbrainz.org/release/d073287b-d1bd-4f11-a933-a4386f8cf701	0.2096
+discovery	smooth	10	0.45826709431330614	https://musicbrainz.org/release/f3b06083-57ef-4909-aee8-da2e4f3cfcdf	0.2096
+nina	classic	1	0.7691610263057297	https://musicbrainz.org/release/84ff6198-11d6-499d-a8ec-27f8943aa897	0.8531
+nina	classic	2	0.7687934297337653	https://musicbrainz.org/release-group/19ca48c1-af98-3000-bc9a-97ef5fa3e3be	0.8531
+nina	classic	3	0.7342024512166266	https://musicbrainz.org/release/8f663ff6-b63f-4501-86ae-40b3cc41448b	0.8531
+nina	smooth	1	0.7683640849209387	https://musicbrainz.org/release/84ff6198-11d6-499d-a8ec-27f8943aa897	0.5903
+nina	smooth	2	0.7677853653209721	https://musicbrainz.org/release-group/19ca48c1-af98-3000-bc9a-97ef5fa3e3be	0.5903
+nina	smooth	3	0.7334818926560737	https://musicbrainz.org/release/8f663ff6-b63f-4501-86ae-40b3cc41448b	0.5903
+metallica	classic	1	0.7589741328109043	https://musicbrainz.org/release-group/cd526fb3-27a6-465e-810b-ab9653cbe84e	1.2409
+metallica	classic	2	0.7542366300819839	https://musicbrainz.org/release/e6a77b3e-1e17-35d3-b7a9-e20d69716476	1.2409
+metallica	classic	3	0.6970021645180083	https://musicbrainz.org/release-group/cdf87fd2-1b02-4b35-9b79-f53720169181	1.2409
+metallica	classic	4	0.693458967499539	https://musicbrainz.org/release/d78abb0c-a89a-3024-a495-a6f5c38708d2	1.2409
+metallica	classic	5	0.6867707290539029	https://musicbrainz.org/release/9ad9f401-9b5e-44d7-8b41-51ef37146f32	1.2409
+metallica	classic	6	0.6701697109713844	https://musicbrainz.org/release/435eadc6-6e02-3ba4-ab49-7ed9cc00b420	1.2409
+metallica	classic	7	0.6289261536540192	https://musicbrainz.org/release/d2b38008-536d-3daf-b3df-90b985d01789	1.2409
+metallica	classic	8	0.6220857677417984	https://musicbrainz.org/release/d67273c7-3691-394b-9c40-e684d813779e	1.2409
+metallica	classic	9	0.6143850586853677	https://musicbrainz.org/release/4643b83d-6f91-3d4b-9f0f-e6f9b6b91217	1.2409
+metallica	classic	10	0.6006399580651748	https://musicbrainz.org/release/7d9dc42f-8d66-31ae-a9ec-e69b96c10ba5	1.2409
+metallica	smooth	1	0.7580180077352553	https://musicbrainz.org/release-group/cd526fb3-27a6-465e-810b-ab9653cbe84e	1.6761
+metallica	smooth	2	0.7536659100003169	https://musicbrainz.org/release/e6a77b3e-1e17-35d3-b7a9-e20d69716476	1.6761
+metallica	smooth	3	0.6960870775724197	https://musicbrainz.org/release-group/cdf87fd2-1b02-4b35-9b79-f53720169181	1.6761
+metallica	smooth	4	0.695931344702767	https://musicbrainz.org/release/d78abb0c-a89a-3024-a495-a6f5c38708d2	1.6761
+metallica	smooth	5	0.6862847992699309	https://musicbrainz.org/release/9ad9f401-9b5e-44d7-8b41-51ef37146f32	1.6761
+metallica	smooth	6	0.6738366898414779	https://musicbrainz.org/release/435eadc6-6e02-3ba4-ab49-7ed9cc00b420	1.6761
+metallica	smooth	7	0.641722409119397	https://musicbrainz.org/release/d2b38008-536d-3daf-b3df-90b985d01789	1.6761
+metallica	smooth	8	0.6344803970791479	https://musicbrainz.org/release/d67273c7-3691-394b-9c40-e684d813779e	1.6761
+metallica	smooth	9	0.6170187438213035	https://musicbrainz.org/release/4643b83d-6f91-3d4b-9f0f-e6f9b6b91217	1.6761
+metallica	smooth	10	0.6115880278243194	https://musicbrainz.org/release/7d9dc42f-8d66-31ae-a9ec-e69b96c10ba5	1.6761
+radiohead	classic	1	0.6077240108631815	https://musicbrainz.org/release-group/b1392450-e666-3926-a536-22c65f834433	0.5635
+radiohead	classic	2	0.5790296657344612	https://musicbrainz.org/release/1834eae1-741b-3c03-9ca5-0df3decb43ea	0.5635
+radiohead	classic	3	0.5142611153942273	https://musicbrainz.org/release/425d8db9-88a3-31e2-bd23-b1a967626dd5	0.5635
+radiohead	classic	4	0.4625638972759855	https://musicbrainz.org/release/84258518-3f90-45e9-b4d6-c52a35bbc7dc	0.5635
+radiohead	classic	5	0.4271164581739021	https://musicbrainz.org/release-group/f2be2b07-bc65-3210-8c61-56533162cbeb	0.5635
+radiohead	classic	6	0.39262713951809486	https://musicbrainz.org/release/b6b1aff9-0013-424c-a346-ef05d60c0bd7	0.5635
+radiohead	smooth	1	0.6074359524430548	https://musicbrainz.org/release-group/b1392450-e666-3926-a536-22c65f834433	0.3058
+radiohead	smooth	2	0.5879960533466457	https://musicbrainz.org/release/1834eae1-741b-3c03-9ca5-0df3decb43ea	0.3058
+radiohead	smooth	3	0.5199842191679168	https://musicbrainz.org/release/425d8db9-88a3-31e2-bd23-b1a967626dd5	0.3058
+radiohead	smooth	4	0.4629996484955418	https://musicbrainz.org/release/84258518-3f90-45e9-b4d6-c52a35bbc7dc	0.3058
+radiohead	smooth	5	0.42624653292259507	https://musicbrainz.org/release-group/f2be2b07-bc65-3210-8c61-56533162cbeb	0.3058
+radiohead	smooth	6	0.3948990716096756	https://musicbrainz.org/release/b6b1aff9-0013-424c-a346-ef05d60c0bd7	0.3058
+lemonade	classic	1	0.6049827656598735	https://musicbrainz.org/release-group/c1f22e07-7bdf-4a4f-8b50-7747c1091ef6	0.2617
+lemonade	classic	2	0.5641576715175596	https://musicbrainz.org/release/19c88bb5-1300-4bf3-b743-76e159d60b3a	0.2617
+lemonade	classic	3	0.5641576715175596	https://musicbrainz.org/release/5b3de0e4-cf86-43c4-b025-80288d6f7466	0.2617
+lemonade	smooth	1	0.5957751682581175	https://musicbrainz.org/release-group/c1f22e07-7bdf-4a4f-8b50-7747c1091ef6	0.2
+lemonade	smooth	2	0.5665439251833135	https://musicbrainz.org/release/19c88bb5-1300-4bf3-b743-76e159d60b3a	0.2
+lemonade	smooth	3	0.5665439251833135	https://musicbrainz.org/release/5b3de0e4-cf86-43c4-b025-80288d6f7466	0.2
+damn	classic	1	0.5915243500016515	https://musicbrainz.org/release/2a74f401-f412-4fec-b059-c287d69801e2	0.3398
+damn	classic	2	0.5915243500016515	https://musicbrainz.org/release/7c59d15d-ef1a-48f6-9af6-51a1add92780	0.3398
+damn	classic	3	0.5693005864833679	https://musicbrainz.org/release-group/b88655ba-7469-48b8-a296-b9011ab73ef3	0.3398
+damn	smooth	1	0.6003054688975566	https://musicbrainz.org/release/2a74f401-f412-4fec-b059-c287d69801e2	0.4019
+damn	smooth	2	0.6003054688975566	https://musicbrainz.org/release/7c59d15d-ef1a-48f6-9af6-51a1add92780	0.4019
+damn	smooth	3	0.5668771530492374	https://musicbrainz.org/release-group/b88655ba-7469-48b8-a296-b9011ab73ef3	0.4019
+wiki_sinatra	classic	0	0		0.0033
+wiki_sinatra	smooth	0	0		0.0031
+wiki_dowland	classic	0	0		0.0981
+wiki_dowland	smooth	0	0		0.216
+wiki_radiohead	classic	0	0		0.0587
+wiki_radiohead	smooth	0	0		0.0578
+wiki_weezer	classic	0	0		0.0026
+wiki_weezer	smooth	0	0		0.0029
+wiki_snoop	classic	0	0		0.0365
+wiki_snoop	smooth	0	0		0.0295

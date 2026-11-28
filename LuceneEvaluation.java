@@ -21,8 +21,11 @@ public final class LuceneEvaluation {
         Path source=Path.of(MusicBrainzLucene.required(options,"--spark"));
         Path indexPath=Path.of(MusicBrainzLucene.required(options,"--index"));
         Path out=Path.of(options.getOrDefault("--output","lucene-results"));
-        var docs=MusicBrainzLuceneData.documents(source);
-        var expected=MusicBrainzLuceneData.fingerprint(source);
+        Path inferred=options.containsKey("--inferred") ? Path.of(options.get("--inferred")) : null;
+        var docs=MusicBrainzLuceneData.documents(source,inferred);
+        var expected=new ArrayList<>(MusicBrainzLuceneData.fingerprint(source));
+        if (MusicBrainzIndex.readTsv(indexPath.resolve("statistics.tsv"),"metric","value").stream().anyMatch(r->r.get("metric").equals("include_wiki") && r.get("value").equals("true"))) expected.addAll(MusicBrainzLuceneData.fingerprintWiki(source));
+        if (inferred != null) expected.addAll(MusicBrainzLuceneData.fingerprintJoin(inferred));
         var recorded=MusicBrainzIndex.readTsv(indexPath.resolve("inputs.tsv"),"path","sha256").stream()
             .map(r->List.of(r.get("path"),r.get("sha256"))).toList();
         if(!expected.equals(recorded))throw new IOException("Lucene index was built from different Spark input");
@@ -31,6 +34,13 @@ public final class LuceneEvaluation {
         for(var r:MusicBrainzIndex.readTsv(Path.of(options.getOrDefault("--qrels","test-fixtures/lucene-qrels.tsv")),"query_id","source_url"))
             qrels.computeIfAbsent(r.get("query_id"),k->new HashSet<>()).add(r.get("source_url"));
         Set<String> urls=new HashSet<>(); for(var d:docs)urls.add(d.first("source_url"));
+        try(var validation=new MusicBrainzLucene(indexPath)) {
+            for(var gold:qrels.values()) for(String url:gold) if(!urls.contains(url)) {
+                var query=new org.apache.lucene.search.TermQuery(new org.apache.lucene.index.Term("source_url",url));
+                if(validation.searcher.count(query)==0)throw new IllegalArgumentException("Qrel not in index: "+url);
+                urls.add(url);
+            }
+        }
         Set<String> queryIds=new HashSet<>();
         for(var q:queries)if(q.get("query_id").isBlank()||!queryIds.add(q.get("query_id"))||q.get("query").isBlank()
             ||!qrels.containsKey(q.get("query_id"))||!urls.containsAll(qrels.get(q.get("query_id"))))
@@ -51,6 +61,7 @@ public final class LuceneEvaluation {
                 List<String> found; List<Double> scores; double[] times=new double[5];
                 if(engine.startsWith("bm25")) {
                     Query parsed=index.parse(text,engine.equals("bm25_base")?"base_text":engine.equals("bm25_music")?"music":"all_text",false,false,false,null,null);
+                    parsed=MusicBrainzLucene.scope(parsed,options.getOrDefault("--scope","all"));
                     index.search(parsed,10); MusicBrainzLucene.Result measured=null;
                     for(int i=0;i<times.length;i++){measured=index.search(parsed,10);times[i]=measured.searchMs();}
                     found=measured.hits().stream().map(MusicBrainzLucene.Hit::url).toList();

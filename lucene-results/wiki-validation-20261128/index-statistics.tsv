@@ -1,0 +1,15 @@
+metric	value
+documents	474736
+musicbrainz_documents	9813
+standalone_wiki_documents	464923
+include_wiki	true
+lucene_version	9.12.0
+backend	java-lucene
+schema_version	2
+artist_similarity	MoreLikeThis genre features; BM25; artist-only; seed excluded
+wiki_documents	3291
+unique_wiki_ids	2175
+index_ms	408285.9917
+spark_source	spark-output\full-20261101-r2
+analyzer	StandardAnalyzer
+similarity	BM25 k1=1.2 b=0.75

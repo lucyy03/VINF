@@ -44,7 +44,7 @@ range vyhovie aspoň jednému z nich. Bez známeho roka sa do výsledku range ne
 Artist_begin_date a artist_mbids zostávajú v zdrojových TSV; nie sú samostatné
 vyhľadávacie filtre. URL dôkazy zostávajú v Spark exporte a manifestoch.
 
-Predvolený virtuálny režim **music** používa MultiFieldQueryParser a váhy:
+Predvolený režim **music** používa MultiFieldQueryParser a váhy:
 name 4, artist_credit 3, genres/wiki_genres/wiki_title 2, súčasní/bývalí členovia 1,
 wiki_summary 0.35, wiki_categories 0.2. Meno je dôležitejšie než náhodná zmienka
 v dlhom texte. Váhy sú transparentná ručná voľba, nie naučené optimum.
