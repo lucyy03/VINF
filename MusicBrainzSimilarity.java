@@ -2,7 +2,7 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 
-/** Offline recommendations from genre/tag profiles, independent of album keyword search. */
+ 
 final class MusicBrainzSimilarity {
     static void persist(Path input, Path output) throws IOException {
         var entities = MusicBrainzIndex.readTsv(input.resolve("entities.tsv"), "source_url", "genres");
@@ -19,7 +19,7 @@ final class MusicBrainzSimilarity {
         for (var row : entities) if (row.get("entity_type").equals("artist"))
             artists.add(row.get("page_id"), row.get("source_url"), "artist", row.get("name"), "", "",
                 String.join(" ", profiles.get(row.get("source_url"))));
-        // Recording MBIDs merge the same song across editions; missing IDs use artist + title.
+         
         Map<String, Map<String, String>> recordings = new LinkedHashMap<>();
         Map<String, Set<String>> songProfiles = new LinkedHashMap<>();
         if (Files.exists(input.resolve("tracks.tsv"))) {
@@ -52,7 +52,8 @@ final class MusicBrainzSimilarity {
         }
         return result;
     }
-    private static String normalized(String text) { return String.join(" ", MusicBrainzIndex.tokenize(text)); }
+    private static String normalized(String text) { return String.join(" ", MusicBrainzIndex.tokenize(text));
+    }
     private static void write(Path path, MusicBrainzIndex index) throws IOException {
         StringBuilder data = new StringBuilder("page_id\tsource_url\tentity_type\tname\tartist_credit\tprofile\n");
         for (var doc : index.documents) data.append(String.join("\t", MusicBrainzIndex.cell(doc.pageId()),

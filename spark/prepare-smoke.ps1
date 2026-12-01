@@ -12,7 +12,7 @@ foreach ($row in ($golden | Sort-Object page_id -Unique)) {
     $pages += "$($row.page_id)`t$($row.source_url)`t0`t200`ttext/html`t$($row.html_file)"
 }
 [IO.File]::WriteAllLines((Join-Path $fixture 'pages.tsv'), $pages, $utf8)
-# Synthetic data tests the join. These are NOT real Wikipedia dump measurements.
+
 $wiki = @'
 <mediawiki>
 <page><title>Radiohead</title><ns>0</ns><id>100</id><revision><text xml:space="preserve">{{Infobox musical artist

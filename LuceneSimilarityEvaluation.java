@@ -1,16 +1,19 @@
 import java.nio.file.*;
 import java.util.*;
 
-/** Small, explicitly curated genre-similarity target set, not a taste benchmark. */
+ 
 public class LuceneSimilarityEvaluation {
     public static void main(String[] args)throws Exception {
-        var opts=MusicBrainzLucene.options(args,0);Path indexPath=Path.of(MusicBrainzLucene.required(opts,"--index"));
+        var opts=MusicBrainzLucene.options(args,0);
+        Path indexPath=Path.of(MusicBrainzLucene.required(opts,"--index"));
         Path out=Path.of(opts.getOrDefault("--output","lucene-similarity-results"));
-        Files.createDirectories(out.toAbsolutePath().getParent());Files.createDirectory(out);
+        Files.createDirectories(out.toAbsolutePath().getParent());
+        Files.createDirectory(out);
         var queries=MusicBrainzIndex.readTsv(Path.of(opts.getOrDefault("--queries","test-fixtures/lucene-similarity-queries.tsv")),"query_id","query");
         Map<String,Set<String>> gold=new HashMap<>();
         for(var row:MusicBrainzIndex.readTsv(Path.of(opts.getOrDefault("--qrels","test-fixtures/lucene-similarity-qrels.tsv")),"query_id","source_url"))gold.computeIfAbsent(row.get("query_id"),k->new HashSet<>()).add(row.get("source_url"));
-        List<List<?>> results=new ArrayList<>(),metrics=new ArrayList<>();Set<String> ids=new HashSet<>();
+        List<List<?>> results=new ArrayList<>(),metrics=new ArrayList<>();
+        Set<String> ids=new HashSet<>();
         try(var index=new MusicBrainzLucene(indexPath)) {
             for(var request:queries) {
                 String id=request.get("query_id"),query=request.get("query");

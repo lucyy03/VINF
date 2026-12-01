@@ -1,9 +1,10 @@
 import java.nio.file.*;
 import java.util.*;
 
-/** Offline checks for album identity, joins, pagination scopes and first-date evidence. */
+ 
 public class AlbumChecks {
-    static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
+    static void check(boolean value, String message) { if (!value) throw new AssertionError(message);
+    }
     public static void main(String[] args) throws Exception {
         String artist = "https://musicbrainz.org/artist/a74b1b7f-71a5-4011-9441-d0b5e4122711";
         for (String suffix : List.of("?page=0", "?page=02", "?page=-1", "?page=2&x=1", "?page=%32", "/releases?page=2", "#x"))

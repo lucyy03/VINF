@@ -1,13 +1,14 @@
 import java.util.*;
 import java.util.regex.*;
 
-/** Visible catalogue rows, including artist-list first-release dates and edition links. */
+ 
 final class MusicBrainzCatalogue {
     record Entry(String relation, String target, String name, String firstDate) {}
     static List<Entry> extract(String sourceUrl, String html) {
         String source = MusicBrainzUrls.canonical(sourceUrl);
         if (source.isEmpty()) return List.of();
-        List<Entry> result = new ArrayList<>(); Set<String> seen = new HashSet<>();
+        List<Entry> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
         var rows = Pattern.compile("(?is)<tr\\b[^>]*>(.*?)</tr\\s*>").matcher(html);
         while (rows.find()) {
             String row = rows.group(1);
@@ -15,8 +16,10 @@ final class MusicBrainzCatalogue {
             while (anchors.find()) {
                 String href = MusicBrainzRegexExtractor.attribute(anchors.group(1), "href");
                 String target;
-                try { target = MusicBrainzUrls.canonical(java.net.URI.create(source).resolve(href).toString()); }
-                catch (RuntimeException e) { continue; }
+                try { target = MusicBrainzUrls.canonical(java.net.URI.create(source).resolve(href).toString());
+                }
+                catch (RuntimeException e) { continue;
+                }
                 boolean group = source.contains("/artist/") && target.contains("/release-group/");
                 boolean edition = source.contains("/release-group/") && target.contains("/release/");
                 if ((!group && !edition) || !seen.add(target)) continue;

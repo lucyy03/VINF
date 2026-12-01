@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Offline, site-specific REGEX extraction of the saved MusicBrainz DOM. */
+ 
 public class MusicBrainzRegexExtractor {
     private static final String UUID = "[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}";
     private static final Pattern ENTITY = Pattern.compile("^/(artist|release|release-group)/(" + UUID + ")/?$");
@@ -47,7 +47,9 @@ public class MusicBrainzRegexExtractor {
         if (canonical.isEmpty()) throw new IOException("Unsupported entity/listing URL");
         url = canonical;
         URI source;
-        try { source = URI.create(url); } catch (RuntimeException e) { throw new IOException("Invalid source URL", e); }
+        try { source = URI.create(url);
+        } catch (RuntimeException e) { throw new IOException("Invalid source URL", e);
+        }
         var entity = ENTITY.matcher(source.getPath() == null ? "" : source.getPath());
         if (!"https".equalsIgnoreCase(source.getScheme()) || !"musicbrainz.org".equalsIgnoreCase(source.getHost())
             || source.getRawUserInfo() != null || (source.getPort() != -1 && source.getPort() != 443)
@@ -60,7 +62,7 @@ public class MusicBrainzRegexExtractor {
             || !Pattern.compile("(?is)</html\\s*>").matcher(html).find())
             throw new IOException("Challenge, incomplete or unexpected HTML");
         String type = entity.group(1), name = "";
-        // Check the heading links to this entity; do not silently extract a different page.
+         
         String h1 = firstBody(H1, html, 1);
         boolean headingMatches = false;
         var headingLinks = ANCHOR.matcher(h1);
@@ -69,13 +71,16 @@ public class MusicBrainzRegexExtractor {
             if (!target.isEmpty() && "musicbrainz.org".equalsIgnoreCase(URI.create(target).getHost())
                 && URI.create(target).getPath().replaceFirst("/$", "")
                     .equalsIgnoreCase(source.getPath().replaceFirst("/$", ""))) {
-                headingMatches = true; name = text(headingLinks.group(2));
+                headingMatches = true;
+                name = text(headingLinks.group(2));
             }
         }
         if (!headingMatches || name.isBlank()) throw new IOException("Heading does not identify the requested entity");
         Map<String, String> fields = new LinkedHashMap<>();
-        fields.put("source_url", url); fields.put("entity_type", type);
-        fields.put("mbid", entity.group(2).toLowerCase(Locale.ROOT)); fields.put("name", name);
+        fields.put("source_url", url);
+        fields.put("entity_type", type);
+        fields.put("mbid", entity.group(2).toLowerCase(Locale.ROOT));
+        fields.put("name", name);
         Map<String, String> properties = new LinkedHashMap<>();
         var boxes = PROPERTIES.matcher(html);
         while (boxes.find()) {
@@ -97,13 +102,17 @@ public class MusicBrainzRegexExtractor {
                 if (target.isEmpty()) continue;
                 var targetEntity = ENTITY.matcher(URI.create(target).getPath());
                 if (targetEntity.matches() && targetEntity.group(1).equals("artist")) {
-                    artistIds.add(targetEntity.group(2).toLowerCase(Locale.ROOT)); links.add(new Link("credited_artist", target));
+                    artistIds.add(targetEntity.group(2).toLowerCase(Locale.ROOT));
+                    links.add(new Link("credited_artist", target));
                 } else if (type.equals("release") && targetEntity.matches() && targetEntity.group(1).equals("release-group"))
                     links.add(new Link("release_group", target));
             }
-            if (artistIds.isEmpty() || credit.isBlank()) { warnings.add("MISSING_ARTIST_CREDIT"); credit = ""; }
+            if (artistIds.isEmpty() || credit.isBlank()) { warnings.add("MISSING_ARTIST_CREDIT");
+            credit = "";
+            }
         }
-        fields.put("artist_credit", credit); fields.put("artist_mbids", String.join(";", artistIds));
+        fields.put("artist_credit", credit);
+        fields.put("artist_mbids", String.join(";", artistIds));
         for (String property : List.of("type", "barcode", "format", "length", "status", "language", "script", "area"))
             fields.put(property.equals("type") ? "musicbrainz_type" : property, properties.getOrDefault(property, ""));
         String begin = properties.getOrDefault("begin-date", "");
@@ -133,7 +142,8 @@ public class MusicBrainzRegexExtractor {
                 if (countryLink.find()) country = text(countryLink.group(2));
                 String date = firstText(DATE, body, 2);
                 if (!date.isEmpty() && !date.matches("\\d{4}(?:-(?:\\d{2}|\\?\\?)(?:-(?:\\d{2}|\\?\\?))?)?")) {
-                    warnings.add("UNRECOGNIZED_EVENT_DATE"); date = "";
+                    warnings.add("UNRECOGNIZED_EVENT_DATE");
+                    date = "";
                 }
                 Event event = new Event(country, date);
                 if (!events.contains(event)) events.add(event);
@@ -149,10 +159,13 @@ public class MusicBrainzRegexExtractor {
             + "(?:\\s[^\"]*)?\"|'(?:[^']*\\s)?" + token + "(?:\\s[^']*)?'))([^>]*)>(.*?)</" + tag + "\\s*>");
     }
     static String firstBody(Pattern pattern, String html, int group) {
-        var matcher = pattern.matcher(html); return matcher.find() ? matcher.group(group) : "";
+        var matcher = pattern.matcher(html);
+        return matcher.find() ? matcher.group(group) : "";
     }
-    private static String firstText(Pattern pattern, String html) { return firstText(pattern, html, 1); }
-    private static String firstText(Pattern pattern, String html, int group) { return text(firstBody(pattern, html, group)); }
+    private static String firstText(Pattern pattern, String html) { return firstText(pattern, html, 1);
+    }
+    private static String firstText(Pattern pattern, String html, int group) { return text(firstBody(pattern, html, group));
+    }
     static String attribute(String attributes, String name) {
         var matcher = Pattern.compile("(?is)(?:^|\\s)" + Pattern.quote(name)
             + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'=<>`]+))").matcher(attributes);
@@ -167,7 +180,8 @@ public class MusicBrainzRegexExtractor {
             .replaceAll("[\\s\\p{Z}]+", " ").strip();
     }
     static String decode(String input) {
-        var matcher = ENTITIES.matcher(input); StringBuilder out = new StringBuilder();
+        var matcher = ENTITIES.matcher(input);
+        StringBuilder out = new StringBuilder();
         while (matcher.find()) {
             String key = matcher.group(1), value = NAMED.get(key);
             if (key.startsWith("#")) try {
@@ -177,7 +191,8 @@ public class MusicBrainzRegexExtractor {
             } catch (RuntimeException ignored) { }
             matcher.appendReplacement(out, java.util.regex.Matcher.quoteReplacement(value == null ? matcher.group() : value));
         }
-        matcher.appendTail(out); return out.toString();
+        matcher.appendTail(out);
+        return out.toString();
     }
     private static String resolve(URI source, String href) {
         try {
@@ -186,7 +201,8 @@ public class MusicBrainzRegexExtractor {
             if (target.getHost() == null || target.getRawUserInfo() != null
                 || !(target.getScheme().equalsIgnoreCase("http") || target.getScheme().equalsIgnoreCase("https"))) return "";
             return target.toASCIIString();
-        } catch (RuntimeException e) { return ""; }
+        } catch (RuntimeException e) { return "";
+        }
     }
 
     public static void main(String[] args) throws Exception {
@@ -221,7 +237,8 @@ public class MusicBrainzRegexExtractor {
             tracks.write("page_id\tsource_url\tsequence\ttrack_mbid\tposition\tname\trecording_mbid\tduration\tduration_ms\n");
             labels.write("page_id\tsource_url\tlabel_mbid\tname\tcatalog_numbers\n");
             catalogue.write("page_id\tsource_url\trelation\ttarget_url\tname\tfirst_release_date\n");
-            Set<String> seen = new LinkedHashSet<>(); int ok = 0, failed = 0;
+            Set<String> seen = new LinkedHashSet<>();
+            int ok = 0, failed = 0;
             for (int i = 1; i < rows.size(); i++) {
                 String[] row = rows.get(i).split("\t", -1);
                 String id = row[0], url = row.length > 1 ? row[1] : "";
@@ -237,7 +254,9 @@ public class MusicBrainzRegexExtractor {
                     for (var entry : MusicBrainzCatalogue.extract(url, NOISE.matcher(html).replaceAll("")))
                         catalogue.write(tsv(id) + "\t" + tsv(url) + "\t" + entry.relation() + "\t" + tsv(entry.target()) + "\t" + tsv(entry.name()) + "\t" + tsv(entry.firstDate()) + "\n");
                     if (MusicBrainzUrls.page(url) > 1) {
-                        audit.write(tsv(id) + "\t" + tsv(url) + "\tPAGINATION\tCatalogue page; same entity\n"); ok++; continue;
+                        audit.write(tsv(id) + "\t" + tsv(url) + "\tPAGINATION\tCatalogue page; same entity\n");
+                        ok++;
+                        continue;
                     }
                     entities.write(tsv(id) + "\t" + String.join("\t", value.fields().values().stream().map(MusicBrainzRegexExtractor::tsv).toList()) + "\n");
                     for (Event event : value.events()) events.write(tsv(id) + "\t" + tsv(url) + "\t" + tsv(event.country()) + "\t" + tsv(event.date()) + "\n");
@@ -247,14 +266,17 @@ public class MusicBrainzRegexExtractor {
                     for (var track : extra.tracks()) tracks.write(tsv(id) + "\t" + tsv(url) + "\t" + track.sequence() + "\t" + track.mbid() + "\t" + tsv(track.position()) + "\t" + tsv(track.name()) + "\t" + track.recordingMbid() + "\t" + tsv(track.duration()) + "\t" + track.durationMs() + "\n");
                     for (var label : extra.labels()) labels.write(tsv(id) + "\t" + tsv(url) + "\t" + label.mbid() + "\t" + tsv(label.name()) + "\t" + tsv(label.catalogNumbers()) + "\n");
                     audit.write(tsv(id) + "\t" + tsv(url) + "\t" + (value.warnings().isEmpty() ? "OK" : "WARNING")
-                        + "\t" + tsv(String.join(";", value.warnings())) + "\n"); ok++;
+                        + "\t" + tsv(String.join(";", value.warnings())) + "\n");
+                        ok++;
                 } catch (IOException | IllegalArgumentException e) {
-                    audit.write(tsv(id) + "\t" + tsv(url) + "\tERROR\t" + tsv(e.getMessage()) + "\n"); failed++;
+                    audit.write(tsv(id) + "\t" + tsv(url) + "\tERROR\t" + tsv(e.getMessage()) + "\n");
+                    failed++;
                 }
             }
             System.out.println("REGEX extraction: " + ok + " documents; " + failed + " errors. Reports: " + report.toAbsolutePath());
             if (failed > 0) throw new IOException("Extraction contains errors; see extraction_audit.tsv");
         }
     }
-    private static String tsv(String value) { return value.replaceAll("[\\t\\r\\n]", " "); }
+    private static String tsv(String value) { return value.replaceAll("[\\t\\r\\n]", " ");
+    }
 }

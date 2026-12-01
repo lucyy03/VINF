@@ -1,12 +1,12 @@
 import java.nio.file.*;
 import java.util.*;
 
-/** Offline REGEX checks using only the 20 HTML copies shipped with the source ZIP. */
+ 
 public class PortableRegexChecks {
     public static void main(String[] args) throws Exception {
         if (args.length != 0) throw new IllegalArgumentException("PortableRegexChecks takes no arguments");
         Path root = Path.of("test-fixtures/final-sample").toRealPath();
-        // Copies have third-party map tokens redacted; original corpus hashes remain in the golden file.
+         
         Map<String,String> copyHashes = new HashMap<>();
         for (var row : MusicBrainzIndex.readTsv(Path.of("test-fixtures/portable-html-sha256.tsv"), "html_file", "sha256"))
             if (copyHashes.putIfAbsent(row.get("html_file"), row.get("sha256")) != null) throw new AssertionError("Duplicate copy hash");

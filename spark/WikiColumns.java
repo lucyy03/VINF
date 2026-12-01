@@ -2,7 +2,7 @@ import java.util.*;
 import org.apache.spark.sql.*;
 import static org.apache.spark.sql.functions.*;
 
-/** Built-in Catalyst Column regex expressions; no UDF and no Python. */
+ 
 public final class WikiColumns {
     static final String MUSIC_CATEGORIES="(?i)\\b(?:musical groups|rock groups|music groups|musicians|singers|bands|albums|composers|rappers|record producers)\\b";
     static final String MUSIC_INFOBOX="(?i)\\{\\{\\s*infobox[ _]+(?:musical[ _]+artist|musician|band|album|song|single|record[ _]+label)\\b";
@@ -29,7 +29,7 @@ public final class WikiColumns {
     static Column field(String names) {
         return clean(regexp_extract(col("_text"),"(?ims)^\\s*\\|\\s*(?:"+names+")\\s*=\\s*(.*?)(?=^\\s*\\|\\s*[\\w ]+\\s*=|^}}|\\z)",1));
     }
-    /** XML character references decoded exactly once; &amp; last so &amp;lt; stays the literal text &lt;. */
+     
     static Column decode(Column value) {
         Column s=regexp_replace(value,"&quot;","\"");
         s=regexp_replace(s,"&apos;","'");
@@ -38,18 +38,24 @@ public final class WikiColumns {
         return regexp_replace(s,"&amp;","&");
     }
     static Dataset<Row> project(Dataset<Row> raw,Collection<String> requestedTitles) {
-        // Every page is read. The cheap domain test runs on the still-escaped text (the tested
-        // characters are never XML-escaped); only candidates are decoded and cleaned, while every
-        // redirect and explicitly requested MB title (including non-music credits) keeps its identity.
+         
+         
+         
         Column candidate=col("raw_text").rlike(MUSIC_INFOBOX).or(col("raw_text").rlike("(?im)^\\s*\\|\\s*(?:genre|years_active|current_members|instrument[s]?)\\s*="))
             .or(col("raw_text").rlike("(?i)\\[\\[Category:[^\\]\\n]*(?:musical groups|rock groups|music groups|musicians|singers|bands|albums|composers|rappers|record producers)"));
         if(!requestedTitles.isEmpty())candidate=candidate.or(regexp_replace(col("title"),"_"," ").isin(requestedTitles.toArray()));
         Dataset<Row> text=raw.withColumn("_candidate",candidate)
             .withColumn("_text",when(col("_candidate"),decode(col("raw_text"))).otherwise(lit("")));
         Map<String,String> fields=new LinkedHashMap<>();
-        fields.put("genres","genre");fields.put("origin","origin|birth_place");fields.put("active","years_active");
-        fields.put("labels","label");fields.put("artists","artist|associated_acts");fields.put("released","released");
-        fields.put("members","current_members");fields.put("pastMembers","past_members");fields.put("instruments","instruments|instrument");
+        fields.put("genres","genre");
+        fields.put("origin","origin|birth_place");
+        fields.put("active","years_active");
+        fields.put("labels","label");
+        fields.put("artists","artist|associated_acts");
+        fields.put("released","released");
+        fields.put("members","current_members");
+        fields.put("pastMembers","past_members");
+        fields.put("instruments","instruments|instrument");
         for(var f:fields.entrySet())text=text.withColumn(f.getKey(),when(col("_candidate"),field(f.getValue())).otherwise(lit("")));
         Column categories=concat_ws(";",array_sort(array_distinct(regexp_extract_all(col("_text"),lit("(?i)\\[\\[Category:([^]\\n|]+)(?:\\|[^]\\n]*)?\\]\\]"),lit(1)))));
         text=text.withColumn("categories",when(col("_candidate"),categories).otherwise(lit("")));
@@ -68,7 +74,8 @@ public final class WikiColumns {
             col("released"),col("categories"),col("summary"),col("members"),col("pastMembers"),col("instruments"),col("website"),col("musical"));
     }
     static WikiRegex.Page page(Row row) {
-        Long ns=row.getAs("ns"),id=row.getAs("id");String title=row.getAs("title");
+        Long ns=row.getAs("ns"),id=row.getAs("id");
+        String title=row.getAs("title");
         if(ns==null||id==null||title==null)throw new IllegalArgumentException("Missing Wikipedia identity");
         if(ns!=0)return null;
         if(!Boolean.TRUE.equals(row.getAs("has_revision")))throw new IllegalArgumentException("Missing revision: "+id);

@@ -9,12 +9,13 @@ import java.nio.file.StandardOpenOption;
 import java.util.HashSet;
 import java.util.Set;
 
-/** End-to-end offline workload. Injects documents, never creates a browser or sends HTTP. */
+ 
 public class LongRunChecks {
     private static Object call(String name, Class<?>[] types, Object... args) throws Exception {
         var method = MusicBrainzCrawler.class.getDeclaredMethod(name, types);
         method.setAccessible(true);
-        try { return method.invoke(null, args); }
+        try { return method.invoke(null, args);
+        }
         catch (InvocationTargetException e) {
             if (e.getCause() instanceof Exception failure) throw failure;
             throw new AssertionError(e.getCause());
@@ -22,11 +23,15 @@ public class LongRunChecks {
     }
 
     private static Object get(String name) throws Exception {
-        var field = MusicBrainzCrawler.class.getDeclaredField(name); field.setAccessible(true); return field.get(null);
+        var field = MusicBrainzCrawler.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(null);
     }
 
     private static void set(String name, Object value) throws Exception {
-        var field = MusicBrainzCrawler.class.getDeclaredField(name); field.setAccessible(true); field.set(null, value);
+        var field = MusicBrainzCrawler.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(null, value);
     }
 
     private static void check(boolean condition, String message) {
@@ -51,7 +56,8 @@ public class LongRunChecks {
         var responseConstructor = responseClass.getDeclaredConstructor(int.class, String.class, byte[].class);
         responseConstructor.setAccessible(true);
         Class<?> robotsClass = Class.forName("MusicBrainzCrawler$RobotsFetch");
-        var robotsConstructor = robotsClass.getDeclaredConstructor(String.class); robotsConstructor.setAccessible(true);
+        var robotsConstructor = robotsClass.getDeclaredConstructor(String.class);
+        robotsConstructor.setAccessible(true);
         Class<?> transportClass = Class.forName("MusicBrainzCrawler$CrawlTransport");
         Object fake = Proxy.newProxyInstance(transportClass.getClassLoader(), new Class<?>[]{transportClass}, (proxy, method, values) -> {
             if (method.getName().equals("robots")) {
@@ -66,7 +72,7 @@ public class LongRunChecks {
             call("reserveRequest", new Class<?>[]{});
             if (number == 4321 && crashEnabled[0]) throw new IllegalStateException("SIMULATED_PROCESS_CRASH");
             check(returnedDocuments.add(number), "A committed document was downloaded again: " + number);
-            if (number == 6000) set("robotsLoadedAtMs", 0L); // Force hourly-policy refresh branch.
+            if (number == 6000) set("robotsLoadedAtMs", 0L);  
             if (returnedDocuments.size() % 1000 == 0) console.println("Offline documents processed: " + returnedDocuments.size());
             StringBuilder html = new StringBuilder("<!doctype html><html><head><title>Fixture " + number
                 + " - MusicBrainz</title></head><body>");
@@ -79,21 +85,29 @@ public class LongRunChecks {
         long started = System.nanoTime();
         try (PrintStream log = new PrintStream(new BufferedOutputStream(Files.newOutputStream(work.resolve("console.log"))),
                 false, StandardCharsets.UTF_8)) {
-            System.setOut(log); set("OUTPUT_ROOT", root); set("transport", fake);
+            System.setOut(log);
+            set("OUTPUT_ROOT", root);
+            set("transport", fake);
             call("configure", new Class<?>[]{String[].class}, (Object) new String[]{"--fresh", "--pages", "10000", "--depth", "10000"});
             check((int) get("MAX_REQUESTS") == 40100, "Automatic request budget must scale with page target");
             try {
                 call("runCrawler", new Class<?>[]{String[].class}, (Object) new String[]{});
                 throw new AssertionError("Crash injection was not exercised");
-            } catch (IllegalStateException e) { check(e.getMessage().equals("SIMULATED_PROCESS_CRASH"), "Unexpected crash"); }
+            } catch (IllegalStateException e) { check(e.getMessage().equals("SIMULATED_PROCESS_CRASH"), "Unexpected crash");
+            }
             Path run = root.resolve(Files.readString(root.resolve("latest_checkpoint.tsv")).strip());
             check(Files.readAllLines(run.resolve("pages.tsv")).size() == 4322, "4321 pages must be committed before crash");
             Files.writeString(run.resolve("pages.tsv"), "partial TSV append", StandardOpenOption.APPEND);
             Files.writeString(run.resolve("html/4322.html"), "partial HTML");
-            // Reset volatile process state; recovery must read the persisted budget and configuration.
-            set("requestCount", 0); set("lastRequestStartedAtMs", 0L); set("checkpointDirectory", null);
-            set("activeRobots", null); set("robotsLoadedAtMs", 0L);
-            set("MAX_PAGES", 100); set("MAX_DEPTH", 10); set("MAX_REQUESTS", 500);
+             
+            set("requestCount", 0);
+            set("lastRequestStartedAtMs", 0L);
+            set("checkpointDirectory", null);
+            set("activeRobots", null);
+            set("robotsLoadedAtMs", 0L);
+            set("MAX_PAGES", 100);
+            set("MAX_DEPTH", 10);
+            set("MAX_REQUESTS", 500);
             crashEnabled[0] = false;
             call("configure", new Class<?>[]{String[].class}, (Object) new String[]{"--recover"});
             call("runCrawler", new Class<?>[]{String[].class}, (Object) new String[]{});
@@ -110,8 +124,9 @@ public class LongRunChecks {
             check((int) get("requestCount") == 10004, "Cumulative budget includes interrupted request and all robots loads");
             check(Files.readString(run.resolve("checkpoint.tsv")).contains("STATE\tCOMPLETE"), "Final completed state");
             Class<?> checkpointClass = Class.forName("MusicBrainzCrawler$Checkpoint");
-            var read = checkpointClass.getDeclaredMethod("read", Path.class); read.setAccessible(true);
-            read.invoke(null, run); // Replay all 10002 committed journal entries.
+            var read = checkpointClass.getDeclaredMethod("read", Path.class);
+            read.setAccessible(true);
+            read.invoke(null, run);  
             long journalBytes;
             try (var files = Files.list(run.resolve("checkpoint-journal"))) {
                 journalBytes = files.mapToLong(file -> {
@@ -126,7 +141,9 @@ public class LongRunChecks {
             console.println("10000-document offline run and crash recovery passed in " + seconds + " seconds.");
             console.println("Evidence: " + work.resolve("result.tsv"));
         } finally {
-            System.setOut(console); set("OUTPUT_ROOT", oldRoot); set("transport", oldTransport);
+            System.setOut(console);
+            set("OUTPUT_ROOT", oldRoot);
+            set("transport", oldTransport);
         }
     }
 }

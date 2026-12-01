@@ -2,7 +2,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Offline checks with a tiny synthetic crawl; never opens a browser. */
+ 
 public class StatisticsChecks {
     public static void main(String[] args) throws Exception {
         Files.createDirectories(Path.of("target"));

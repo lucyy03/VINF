@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 
-/** Own inverted index and TF-IDF cosine search. No SQL, Lucene or network. */
+ 
 public final class MusicBrainzIndex {
     static final String TOKENIZER = "nfkc-lower-unicode-v1";
     private static final Pattern TOKEN = Pattern.compile("[\\p{L}\\p{N}]+");
@@ -72,8 +72,8 @@ public final class MusicBrainzIndex {
     public List<Hit> search(String query, Method method, boolean allWords, int top) {
         return search(query, method, allWords, top, Ranking.COSINE);
     }
-    /** Album ranking blends full text (35%) with title/credited artist (65%).
-     * Candidate matching and IDF stay identical; other entity types retain cosine. */
+     
+
     public List<Hit> search(String query, Method method, boolean allWords, int top, Ranking ranking) {
         if (top < 1) throw new IllegalArgumentException("top must be positive");
         Map<String, Integer> queryTerms = frequencies(query);
@@ -83,7 +83,9 @@ public final class MusicBrainzIndex {
         double querySquared = 0;
         for (var term : queryTerms.entrySet()) {
             Map<Integer, Integer> list = postings.get(term.getKey());
-            if (list == null) { if (allWords) return List.of(); else continue; }
+            if (list == null) { if (allWords) return List.of();
+            else continue;
+            }
             double idf = idf(method, documents.size(), list.size());
             double queryWeight = tf(term.getValue()) * idf;
             querySquared += queryWeight * queryWeight;
@@ -111,7 +113,7 @@ public final class MusicBrainzIndex {
                     Integer frequency = queryTerms.get(field.getKey());
                     if (frequency != null) dot += weight * tf(frequency) * inverse;
                 }
-                // Missing metadata falls back to full text rather than penalising the document.
+                 
                 if (squared > 0) score = 0.35 * score + 0.65 * dot / (Math.sqrt(squared) * queryNorm);
             }
             hits.add(new Hit(document, score));
@@ -128,7 +130,8 @@ public final class MusicBrainzIndex {
             if (new java.util.HashSet<>(List.of(columns)).size() != columns.length) throw new IOException("Duplicate TSV headers: " + path);
             for (String name : required) if (!List.of(columns).contains(name)) throw new IOException("Missing column " + name + " in " + path);
             List<Map<String, String>> rows = new ArrayList<>();
-            String line; int number = 1;
+            String line;
+            int number = 1;
             while ((line = reader.readLine()) != null) {
                 number++;
                 String[] values = line.split("\t", -1);
@@ -140,7 +143,8 @@ public final class MusicBrainzIndex {
             return rows;
         }
     }
-    static String cell(String value) { return value.replaceAll("[\\t\\r\\n]", " "); }
+    static String cell(String value) { return value.replaceAll("[\\t\\r\\n]", " ");
+    }
     public static MusicBrainzIndex load(Path directory) throws IOException {
         var manifest = readTsv(directory.resolve("manifest.tsv"), "key", "value");
         Map<String, String> meta = new HashMap<>();
@@ -170,7 +174,8 @@ public final class MusicBrainzIndex {
             var terms = readTsv(directory.resolve("terms.tsv"), "term", "df", "idf_classic", "idf_smooth");
             java.util.Set<String> seen = new java.util.HashSet<>();
             for (var row : terms) {
-                String term = row.get("term"); int df = Integer.parseInt(row.get("df"));
+                String term = row.get("term");
+                int df = Integer.parseInt(row.get("df"));
                 if (!seen.add(term) || !result.postings.containsKey(term) || result.postings.get(term).size() != df)
                     throw new IOException("Dictionary DF mismatch");
                 for (Method method : Method.values()) {
@@ -181,7 +186,8 @@ public final class MusicBrainzIndex {
             }
             if (seen.size() != result.postings.size() || result.documents.size() != Integer.parseInt(meta.get("documents")))
                 throw new IOException("Index counts do not match manifest");
-        } catch (RuntimeException e) { throw new IOException("Invalid index data", e); }
+        } catch (RuntimeException e) { throw new IOException("Invalid index data", e);
+        }
         return result;
     }
 }

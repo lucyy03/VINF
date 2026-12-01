@@ -11,7 +11,7 @@ import org.apache.spark.util.SerializableConfiguration;
 import org.apache.spark.sql.SparkSession;
 import scala.Tuple2;
 
-/** Regex-only dump envelope + Spark Column regex extraction and distributed RDD joins. */
+ 
 public class MusicBrainzSpark {
     static final String ENTITY_HEADER="page_id\tsource_url\tentity_type\tmbid\tname\tartist_credit\tartist_mbids\tmusicbrainz_type\tbarcode\tformat\tlength\tstatus\tlanguage\tscript\tarea\tartist_begin_date\tgenres";
     static final String WIKI_HEADER="wiki_id\twiki_title\tredirect\twiki_genres\twiki_origin\twiki_years_active\twiki_labels\twiki_artists\twiki_released\twiki_categories\twiki_summary\twiki_current_members\twiki_past_members\twiki_instruments\twiki_website";
@@ -26,20 +26,25 @@ public class MusicBrainzSpark {
         Path file=new Path(new Path(root),r[5]);
         if(file.getFileSystem(conf).getFileStatus(file).getLen()>32L*1024*1024) throw new IOException("HTML exceeds 32 MiB");
         String html;
-        try(var in=file.getFileSystem(conf).open(file)) {html=new String(in.readAllBytes(),StandardCharsets.UTF_8);}
+        try(var in=file.getFileSystem(conf).open(file)) {html=new String(in.readAllBytes(),StandardCharsets.UTF_8);
+        }
         try {
-            // Additional catalogue pages are not new entities.
+             
             if(MusicBrainzUrls.page(url)>1) return new Bundle(id,url,"",List.of(),List.of(),"PAGINATION");
             var e=MusicBrainzRegexExtractor.extract(url,html);
             List<String> links=e.links().stream().filter(l->l.relation().equals("wikipedia_reference"))
                 .map(MusicBrainzRegexExtractor.Link::url).toList();
             List<String> events=e.events().stream().map(v->WikiRegex.row(id,url,v.country(),v.date())).toList();
             return new Bundle(id,url,WikiRegex.row(id)+"\t"+WikiRegex.row(e.fields().values().toArray(String[]::new)),links,events,"");
-        } catch(IOException|IllegalArgumentException e) {return new Bundle(id,url,"",List.of(),List.of(),e.getMessage());}
+        } catch(IOException|IllegalArgumentException e) {return new Bundle(id,url,"",List.of(),List.of(),e.getMessage());
+        }
     }
-    static void save(JavaRDD<String> rows,String output,String table) {rows.saveAsTextFile(new Path(output,table).toString());}
+    static void save(JavaRDD<String> rows,String output,String table) {rows.saveAsTextFile(new Path(output,table).toString());
+    }
     static void write(Configuration c,String output,String name,String value) throws IOException {
-        Path p=new Path(output,name);try(var stream=p.getFileSystem(c).create(p,false)) {stream.write(value.getBytes(StandardCharsets.UTF_8));}
+        Path p=new Path(output,name);
+        try(var stream=p.getFileSystem(c).create(p,false)) {stream.write(value.getBytes(StandardCharsets.UTF_8));
+        }
     }
     public static void main(String[] args) throws Exception {
         if(args.length<3||args.length>6) throw new IllegalArgumentException("Usage: MusicBrainzSpark <crawl-uri> <wiki-shards-glob> <new-output-uri> [partitions] [columns|java] [full-download-manifest-uri]");
@@ -51,15 +56,17 @@ public class MusicBrainzSpark {
         SparkConf conf=MusicBrainzSparkSettings.configuration();
         try(JavaSparkContext sc=new JavaSparkContext(conf)) {
             sc.setLogLevel("WARN");
-            Configuration hc=sc.hadoopConfiguration(); Path output=new Path(out);
+            Configuration hc=sc.hadoopConfiguration();
+            Path output=new Path(out);
             if(output.getFileSystem(hc).exists(output))throw new IOException("Output must be a new directory: "+out);
             if(!output.getFileSystem(hc).mkdirs(output))throw new IOException("Cannot create output");
-            // Exclusive marker reserves the directory, so reruns cannot mix results.
+             
             write(hc,out,"BUILDING","Inputs must remain immutable during the run.\n");
             long started=System.currentTimeMillis();
             var wikiStatuses=new Path(wikiInput).getFileSystem(hc).globStatus(new Path(wikiInput));
             if(wikiStatuses==null || wikiStatuses.length==0)throw new IOException("No dump shards found");
-            long wikiBytes=0;StringBuilder inputs=new StringBuilder("path\tbytes\tmodified_epoch_ms\n");
+            long wikiBytes=0;
+            StringBuilder inputs=new StringBuilder("path\tbytes\tmodified_epoch_ms\n");
             for(var status:wikiStatuses) {
                 if(!status.isFile())throw new IOException("Wiki input must be a file or shard file glob");
                 wikiBytes+=status.getLen();
@@ -69,12 +76,15 @@ public class MusicBrainzSpark {
             boolean full=args.length==6;
             String fullSnapshot="partial-or-fixture";
             if(full) {
-                Path manifestPath=new Path(args[5]);String manifest;
-                try(var input=manifestPath.getFileSystem(hc).open(manifestPath)){manifest=new String(input.readAllBytes(),StandardCharsets.UTF_8);}
+                Path manifestPath=new Path(args[5]);
+                String manifest;
+                try(var input=manifestPath.getFileSystem(hc).open(manifestPath)){manifest=new String(input.readAllBytes(),StandardCharsets.UTF_8);
+                }
                 Path marker=new Path(manifestPath.getParent(),"FULL-DUMP-COMPLETE");
                 if(!marker.getFileSystem(hc).exists(marker))throw new IOException("Full download is not COMPLETE");
                 String certificate;
-                try(var input=marker.getFileSystem(hc).open(marker)){certificate=new String(input.readAllBytes(),StandardCharsets.UTF_8);}
+                try(var input=marker.getFileSystem(hc).open(marker)){certificate=new String(input.readAllBytes(),StandardCharsets.UTF_8);
+                }
                 Map<String,Long> actual=new TreeMap<>();
                 for(var status:wikiStatuses)actual.put(status.getPath().getName(),status.getLen());
                 fullSnapshot=FullDumpManifest.verify(manifest,certificate,actual);
@@ -94,7 +104,7 @@ public class MusicBrainzSpark {
             if(entities.map(Bundle::url).distinct(parts).count()!=entityCount)throw new IOException("Duplicate MusicBrainz source URLs");
             save(entities.map(Bundle::entity),out,"entities");
             save(entities.flatMap(b->b.events().iterator()),out,"release_events");
-            // The dump reader streams page records inside executors; nothing loads the dump on the driver.
+             
             JavaRDD<WikiRegex.Page> pages;
             if(reader.equals("columns")) {
                 SparkSession session=SparkSession.builder().sparkContext(sc.sc()).getOrCreate();
@@ -107,25 +117,25 @@ public class MusicBrainzSpark {
             pages=pages.persist(StorageLevel.DISK_ONLY());
             int wikiPartitions=pages.getNumPartitions();
             long wikiCount=pages.count();
-            // Page IDs are unique in a consistent dump; a repeated ID means overlapping shards and is fatal.
+             
             if(pages.map(WikiRegex.Page::id).distinct(parts).count()!=wikiCount)
                 throw new IOException("Overlapping wiki shards / duplicate wiki page IDs");
-            // Dumps are written over many hours, so pages renamed meanwhile can appear twice under one title.
-            // Real full dump: ~47k such titles. Not fatal: audited, then the newest page ID wins (deterministic).
+             
+             
             JavaPairRDD<String,Long> titleCounts=pages.mapToPair(p->new Tuple2<>(p.title(),1L)).reduceByKey(Long::sum,parts)
                 .filter(t->t._2>1).persist(StorageLevel.MEMORY_AND_DISK());
             long duplicateTitles=titleCounts.count();
             if(duplicateTitles>500_000)throw new IOException("Too many duplicate wiki titles: "+duplicateTitles);
             var duplicateSet=sc.broadcast(new HashSet<>(titleCounts.keys().collect()));
             save(pages.filter(p->duplicateSet.value().contains(p.title())).map(p->WikiRegex.row(p.title(),p.id(),p.redirect().isEmpty()?"article":"redirect",p.redirect())),out,"duplicate_wiki_titles");
-            // Hash-partition once and keep on disk: every redirect hop then shuffles only the tiny pending set.
+             
             var partitioner=new org.apache.spark.HashPartitioner(parts);
             JavaPairRDD<String,WikiRegex.Page> articles=pages.filter(p->p.redirect().isEmpty())
                 .mapToPair(p->new Tuple2<>(p.title(),p)).reduceByKey(partitioner,(a,b)->Long.parseLong(a.id())>=Long.parseLong(b.id())?a:b).persist(StorageLevel.DISK_ONLY());
             JavaPairRDD<String,String> redirects=pages.filter(p->!p.redirect().isEmpty())
                 .mapToPair(p->new Tuple2<>(p.title(),p)).reduceByKey(partitioner,(a,b)->Long.parseLong(a.id())>=Long.parseLong(b.id())?a:b)
                 .mapValues(WikiRegex.Page::redirect).persist(StorageLevel.DISK_ONLY());
-            // Resolve direct links and at most eight redirect edges; unresolved/cyclic targets stay auditable.
+             
             JavaPairRDD<String,String> pending=entities.flatMapToPair(b->b.links().stream()
                 .filter(u->!WikiRegex.urlKey(u).isEmpty())
                 .map(u->new Tuple2<>(WikiRegex.urlKey(u),WikiRegex.row(b.url(),u,WikiRegex.urlKey(u))))
@@ -135,7 +145,8 @@ public class MusicBrainzSpark {
                 .map(u->WikiRegex.row(b.url(),u,"UNSUPPORTED_LANGUAGE_OR_URL")).iterator()),out,"excluded_links");
             JavaRDD<String> matches=sc.emptyRDD();
             JavaRDD<String> unresolved=sc.emptyRDD();
-            List<JavaPairRDD<String,String>> generations=new ArrayList<>(); generations.add(pending);
+            List<JavaPairRDD<String,String>> generations=new ArrayList<>();
+            generations.add(pending);
             for(int hop=0;hop<=8;hop++) {
                 var attempt=pending.leftOuterJoin(articles,partitioner).persist(StorageLevel.MEMORY_AND_DISK());
                 JavaRDD<String> hit=attempt.filter(t->t._2._2.isPresent()).map(t->{
@@ -158,26 +169,27 @@ public class MusicBrainzSpark {
             }
             JavaRDD<String> joined=matches.distinct(parts).persist(StorageLevel.DISK_ONLY());
             save(joined,out,"joined_evidence");
-            // Count canonical page IDs, not aliases, links, releases or rows.
+             
             long uniqueWiki=joined.map(l->l.split("\t",-1)[3]).distinct(parts).count();
             long matchedEntities=joined.map(l->l.split("\t",-1)[0]).distinct(parts).count();
             var pairRows=joined.map(l->{String[] r=l.split("\t",-1);return r[0]+"\t"+r[3];}).distinct(parts);
-            long pairs=pairRows.count();save(pairRows,out,"joined_pairs");
-            // Read the dump to select music pages; persist neither arbitrary articles nor unrelated redirects.
-            // Matched ids are a small set: broadcast instead of shuffling every Wikipedia page by id.
+            long pairs=pairRows.count();
+            save(pairRows,out,"joined_pairs");
+             
+             
             var matchedWikiIds=sc.broadcast(new HashSet<>(joined.map(l->l.split("\t",-1)[3]).distinct(parts).collect()));
             JavaRDD<WikiRegex.Page> relevant=pages.filter(WikiRegex::musical)
                 .union(pages.filter(p->matchedWikiIds.value().contains(p.id())))
                 .distinct(parts).persist(StorageLevel.DISK_ONLY());
             long relevantCount=relevant.count();
             save(relevant.map(WikiRegex.Page::tsv),out,"wiki_pages");
-            // Map(term -> 1), shuffle and reduceByKey(sum): concrete MapReduce aggregate.
+             
             save(relevant.flatMapToPair(p->Arrays.stream(p.genres().split("[;,]"))
                 .map(String::strip).filter(s->!s.isBlank()).distinct().map(g->new Tuple2<>(g.toLowerCase(Locale.ROOT),1L)).iterator())
                 .reduceByKey(Long::sum,parts).map(t->WikiRegex.row(t._1,Long.toString(t._2))),out,"wiki_genre_counts");
             save(unresolved,out,"unresolved_links");
             JavaPairRDD<String,String> enrichment=joined.mapToPair(l->{int tab=l.indexOf('\t');return new Tuple2<>(l.substring(0,tab),l.substring(tab+1));});
-            // Left join keeps entities with no wiki link/match, including releases and catalogue coverage.
+             
             save(entities.mapToPair(b->new Tuple2<>(b.url(),b.entity())).leftOuterJoin(enrichment,parts)
                 .map(t->t._2._1+"\t"+t._2._2.orElse("\t".repeat(16))),out,"enriched_entities");
             String stats="metric\tvalue\n"+"musicbrainz_entities\t"+entityCount+"\nwiki_main_namespace_pages\t"+wikiCount+"\nwiki_duplicate_title_keys\t"+duplicateTitles

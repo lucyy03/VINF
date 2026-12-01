@@ -5,33 +5,43 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 
-/** Small offline scenarios for frontier, budget, policy refresh, disk and browser guards. */
+ 
 public class CrawlerSafetyChecks {
     private static Object call(String name, Class<?>[] types, Object... args) throws Exception {
-        var method = MusicBrainzCrawler.class.getDeclaredMethod(name, types); method.setAccessible(true);
-        try { return method.invoke(null, args); }
+        var method = MusicBrainzCrawler.class.getDeclaredMethod(name, types);
+        method.setAccessible(true);
+        try { return method.invoke(null, args);
+        }
         catch (InvocationTargetException e) {
             if (e.getCause() instanceof Exception failure) throw failure;
             throw new AssertionError(e.getCause());
         }
     }
     private static Object get(String name) throws Exception {
-        var f = MusicBrainzCrawler.class.getDeclaredField(name); f.setAccessible(true); return f.get(null);
+        var f = MusicBrainzCrawler.class.getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(null);
     }
     private static void set(String name, Object value) throws Exception {
-        var f = MusicBrainzCrawler.class.getDeclaredField(name); f.setAccessible(true); f.set(null, value);
+        var f = MusicBrainzCrawler.class.getDeclaredField(name);
+        f.setAccessible(true);
+        f.set(null, value);
     }
-    private static void check(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
+    private static void check(boolean condition, String message) { if (!condition) throw new AssertionError(message);
+    }
     private static String url(int n) {
         return "https://musicbrainz.org/artist/00000000-0000-0000-0000-" + String.format("%012x", n);
     }
     public static void main(String[] args) throws Exception {
-        if (args.length == 1 && args[0].equals("--browser")) { browserGuards(); return; }
+        if (args.length == 1 && args[0].equals("--browser")) { browserGuards();
+        return;
+        }
         Files.createDirectories(Path.of("target"));
         Path work = Files.createTempDirectory(Path.of("target"), "safety-check-").toAbsolutePath();
         Object originalRoot = get("OUTPUT_ROOT"), originalTransport = get("transport");
         Class<?> transportClass = Class.forName("MusicBrainzCrawler$CrawlTransport");
-        var robots = Class.forName("MusicBrainzCrawler$RobotsFetch").getDeclaredConstructor(String.class); robots.setAccessible(true);
+        var robots = Class.forName("MusicBrainzCrawler$RobotsFetch").getDeclaredConstructor(String.class);
+        robots.setAccessible(true);
         var response = Class.forName("MusicBrainzCrawler$PageResponse").getDeclaredConstructor(int.class, String.class, byte[].class);
         response.setAccessible(true);
         var stop = Class.forName("MusicBrainzCrawler$StopCrawlException").getDeclaredConstructor(String.class, String.class);
@@ -54,11 +64,18 @@ public class CrawlerSafetyChecks {
         });
         try {
             for (String name : new String[]{"artist-limit", "frontier", "depth", "budget", "blocked", "refresh", "disk", "complete-crash"}) {
-                scenario[0] = name; pages[0] = 0; loads[0] = 0;
+                scenario[0] = name;
+                pages[0] = 0;
+                loads[0] = 0;
                 Path root = Files.createDirectories(work.resolve(name));
-                set("OUTPUT_ROOT", root); set("transport", fake); set("requestCount", 0);
-                set("activeRobots", null); set("checkpointDirectory", null); set("lastRequestStartedAtMs", 0L);
-                set("MIN_FREE_BYTES", 512L * 1048576); set("frontierDeferred", 0L);
+                set("OUTPUT_ROOT", root);
+                set("transport", fake);
+                set("requestCount", 0);
+                set("activeRobots", null);
+                set("checkpointDirectory", null);
+                set("lastRequestStartedAtMs", 0L);
+                set("MIN_FREE_BYTES", 512L * 1048576);
+                set("frontierDeferred", 0L);
                 String[] options = switch (name) {
                     case "artist-limit" -> new String[]{"--fresh", "--breadth", "--artist-links", "1", "--pages", "10", "--depth", "100"};
                     case "frontier" -> new String[]{"--fresh", "--pages", "30", "--depth", "100", "--max-frontier", "1"};
@@ -96,7 +113,8 @@ public class CrawlerSafetyChecks {
                         try {
                             call("runCrawler", new Class<?>[]{String[].class}, (Object) new String[]{});
                             throw new AssertionError("Must refuse recovery from site blocking");
-                        } catch (java.io.IOException e) { check(e.getMessage().contains("STOPPED"), "Explicit site-stop recovery refusal"); }
+                        } catch (java.io.IOException e) { check(e.getMessage().contains("STOPPED"), "Explicit site-stop recovery refusal");
+                        }
                         check(pages[0] == 1 && loads[0] == 1, "Refusal must make no requests");
                     }
                     case "refresh" -> check(pages[0] == 5 && loads[0] == 2, "Changed robots must stop further page requests");
@@ -120,8 +138,10 @@ public class CrawlerSafetyChecks {
                 "https://musicbrainz.org/", "https://musicbrainz.org:443/a%2Fb?q=x%26y#fragment");
             check(normalized.equals("https://musicbrainz.org/a%2Fb?q=x%26y"), "Preserve reserved percent encoding");
             Class<?> rulesClass = Class.forName("MusicBrainzCrawler$RobotsRules");
-            var parse = rulesClass.getDeclaredMethod("parse", String.class); parse.setAccessible(true);
-            var allowed = rulesClass.getDeclaredMethod("isAllowed", String.class); allowed.setAccessible(true);
+            var parse = rulesClass.getDeclaredMethod("parse", String.class);
+            parse.setAccessible(true);
+            var allowed = rulesClass.getDeclaredMethod("isAllowed", String.class);
+            allowed.setAccessible(true);
             Object rules = parse.invoke(null, "User-agent: *\nDisallow: /foo\nDisallow: /a%2Fb\nDisallow: /café\n");
             for (String path : Set.of("/%66oo", "/a%2fb", "/caf%C3%A9"))
                 check(!(boolean) allowed.invoke(rules, "https://musicbrainz.org" + path), "Encoded robots restriction: " + path);
@@ -134,25 +154,37 @@ public class CrawlerSafetyChecks {
                 public void cancel() { cancelled[0] = true; }
             });
             subscriber.onNext(java.util.List.of(java.nio.ByteBuffer.wrap(new byte[11])));
-            try { subscriber.getBody().toCompletableFuture().join(); throw new AssertionError("Oversized response accepted"); }
-            catch (java.util.concurrent.CompletionException e) { check(cancelled[0], "Oversized body must cancel download"); }
+            try { subscriber.getBody().toCompletableFuture().join();
+            throw new AssertionError("Oversized response accepted");
+            }
+            catch (java.util.concurrent.CompletionException e) { check(cancelled[0], "Oversized body must cancel download");
+            }
             System.out.println("Offline crawler safety scenarios passed. Evidence: " + work);
-        } finally { set("OUTPUT_ROOT", originalRoot); set("transport", originalTransport); }
+        } finally { set("OUTPUT_ROOT", originalRoot);
+        set("transport", originalTransport);
+        }
     }
 
     private static void browserGuards() throws Exception {
-        set("requestCount", 0); set("checkpointDirectory", null);
+        set("requestCount", 0);
+        set("checkpointDirectory", null);
         Class<?> rulesClass = Class.forName("MusicBrainzCrawler$RobotsRules");
-        var parse = rulesClass.getDeclaredMethod("parse", String.class); parse.setAccessible(true);
+        var parse = rulesClass.getDeclaredMethod("parse", String.class);
+        parse.setAccessible(true);
         set("activeRobots", parse.invoke(null, "User-agent: *\nDisallow:\n"));
         set("robotsLoadedAtMs", System.currentTimeMillis());
         Class<?> browserClass = Class.forName("MusicBrainzCrawler$BrowserTransport");
-        var constructor = browserClass.getDeclaredConstructor(); constructor.setAccessible(true);
-        var download = browserClass.getDeclaredMethod("download", String.class); download.setAccessible(true);
+        var constructor = browserClass.getDeclaredConstructor();
+        constructor.setAccessible(true);
+        var download = browserClass.getDeclaredMethod("download", String.class);
+        download.setAccessible(true);
         for (int i = 0; i < 2; i++) {
             try (AutoCloseable browser = (AutoCloseable) constructor.newInstance()) {
-                try { download.invoke(browser, "https://example.invalid/"); throw new AssertionError("External navigation accepted"); }
-                catch (InvocationTargetException e) { check(e.getCause().getMessage().contains("Navigation refused"), "Browser origin guard"); }
+                try { download.invoke(browser, "https://example.invalid/");
+                throw new AssertionError("External navigation accepted");
+                }
+                catch (InvocationTargetException e) { check(e.getCause().getMessage().contains("Navigation refused"), "Browser origin guard");
+                }
             }
         }
         check((int) get("requestCount") == 0, "Blocked browser navigation must not reserve/send a request");

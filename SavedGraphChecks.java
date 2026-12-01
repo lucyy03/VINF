@@ -3,7 +3,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
-/** Scheduler regression using saved outgoing links; unknown pages are terminal fixtures. */
+ 
 public class SavedGraphChecks {
     public static void main(String[] args) throws Exception {
         Map<String,String> saved = new LinkedHashMap<>();
@@ -15,8 +15,10 @@ public class SavedGraphChecks {
         Files.createDirectories(Path.of("target"));
         Path work=Files.createTempDirectory(Path.of("target"),"saved-graph-check-").toAbsolutePath();
         Class<?> tc=Class.forName("MusicBrainzCrawler$CrawlTransport");
-        var rc=Class.forName("MusicBrainzCrawler$RobotsFetch").getDeclaredConstructor(String.class);rc.setAccessible(true);
-        var pc=Class.forName("MusicBrainzCrawler$PageResponse").getDeclaredConstructor(int.class,String.class,byte[].class);pc.setAccessible(true);
+        var rc=Class.forName("MusicBrainzCrawler$RobotsFetch").getDeclaredConstructor(String.class);
+        rc.setAccessible(true);
+        var pc=Class.forName("MusicBrainzCrawler$PageResponse").getDeclaredConstructor(int.class,String.class,byte[].class);
+        pc.setAccessible(true);
         int[] responses={0},releases={0},known={0};
         Object fake=Proxy.newProxyInstance(tc.getClassLoader(),new Class<?>[]{tc},(proxy,method,values)->{
             BreadthChecks.call("reserveRequest",new Class<?>[]{});
@@ -27,7 +29,8 @@ public class SavedGraphChecks {
             String html=saved.getOrDefault(url,"<html><title>Terminal fixture - MusicBrainz</title><body></body></html>");
             return pc.newInstance(200,"text/html",html.getBytes(StandardCharsets.UTF_8));
         });
-        BreadthChecks.set("OUTPUT_ROOT",work.resolve("output"));BreadthChecks.set("transport",fake);
+        BreadthChecks.set("OUTPUT_ROOT",work.resolve("output"));
+        BreadthChecks.set("transport",fake);
         BreadthChecks.call("configure",new Class<?>[]{String[].class},(Object)new String[]{"--fresh","--pages","100","--seeds","crawl-seeds.tsv","--depth","6","--albums-per-artist","3","--releases-per-group","2","--list-pages","2","--artist-links","1"});
         BreadthChecks.call("runCrawler",new Class<?>[]{String[].class},(Object)new String[]{});
         BreadthChecks.check(releases[0]>0,"Saved graph must reach editions within a 100-page budget");

@@ -6,13 +6,14 @@ import org.apache.hadoop.fs.Path;
 import org.apache.spark.api.java.*;
 import scala.Tuple2;
 
-/** Conservative, auditable join over an already completed Spark export. */
+ 
 public class WikiNameJoin {
     static String norm(String s) {
         s=Normalizer.normalize(s,Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
         return s.replaceAll("[\\s\\p{Z}]+"," ").strip();
     }
-    static String base(String title) { return norm(title.replaceFirst("\\s+\\([^()]+\\)$", "")); }
+    static String base(String title) { return norm(title.replaceFirst("\\s+\\([^()]+\\)$", ""));
+    }
     static boolean artistArticle(String[] w) {
         String c=norm(w[9]);
         return c.matches(".*\\b(musicians|singers|rappers|bands|musical groups|rock groups|composers|record producers)\\b.*");
@@ -24,7 +25,8 @@ public class WikiNameJoin {
     static String birthYear(String summary) {
         String months="January|February|March|April|May|June|July|August|September|October|November|December";
         var pattern=java.util.regex.Pattern.compile("(?i)(?:\\(\\s*(?:born\\s+)?|\\bborn\\s+)(?:\\d{1,2}\\s+(?:"+months+")\\s+|(?:"+months+")\\s+\\d{1,2},?\\s+)(\\d{4})");
-        var m=pattern.matcher(summary.substring(0,Math.min(summary.length(),250)));return m.find()?m.group(1):"";
+        var m=pattern.matcher(summary.substring(0,Math.min(summary.length(),250)));
+        return m.find()?m.group(1):"";
     }
     static boolean artistMatches(String credit,String wikiArtists) {
         String target=norm(credit);
@@ -35,7 +37,8 @@ public class WikiNameJoin {
     static String candidate(String entity,String wiki) {
         String[] e=entity.split("\\t",-1), w=wiki.split("\\t",-1);
         if(e.length!=17 || w.length!=15 || !w[2].isEmpty()) return "";
-        String name=norm(e[4]); if(name.length()<4 || !name.equals(base(w[1])))return "";
+        String name=norm(e[4]);
+        if(name.length()<4 || !name.equals(base(w[1])))return "";
         if(e[2].equals("artist")) {
             if(!artistArticle(w))return "";
             String categories=norm(w[9]), kind=norm(e[7]);
@@ -56,7 +59,8 @@ public class WikiNameJoin {
         return !year.isEmpty() && e[15].matches("[0-9]{4}(?:-[0-9]{2}){0,2}") && !e[15].startsWith(year);
     }
     static String sourceFingerprint(org.apache.hadoop.conf.Configuration conf,Path source) throws IOException {
-        var fs=source.getFileSystem(conf); List<Path> files=new ArrayList<>();
+        var fs=source.getFileSystem(conf);
+        List<Path> files=new ArrayList<>();
         files.add(new Path(source,"COMPLETE"));
         for(String table:List.of("entities","wiki_pages","joined_pairs")) {
             var statuses=fs.globStatus(new Path(source,table+"/part-*"));
@@ -64,12 +68,18 @@ public class WikiNameJoin {
             for(var status:statuses) if(status.isFile() && status.getPath().getName().startsWith("part-")) files.add(status.getPath());
         }
         files.sort(Comparator.comparing(p->p.toUri().getPath()));
-        String root=source.toUri().getPath();if(!root.endsWith("/"))root+="/";
+        String root=source.toUri().getPath();
+        if(!root.endsWith("/"))root+="/";
         StringBuilder text=new StringBuilder("path\tsha256\n");
         for(Path file:files) {
             java.security.MessageDigest digest;
-            try {digest=java.security.MessageDigest.getInstance("SHA-256");}catch(java.security.NoSuchAlgorithmException e){throw new AssertionError(e);}
-            try(var in=fs.open(file)){byte[] buf=new byte[65536];int n;while((n=in.read(buf))!=-1)digest.update(buf,0,n);}
+            try {digest=java.security.MessageDigest.getInstance("SHA-256");
+            }catch(java.security.NoSuchAlgorithmException e){throw new AssertionError(e);
+            }
+            try(var in=fs.open(file)){byte[] buf=new byte[65536];
+            int n;
+            while((n=in.read(buf))!=-1)digest.update(buf,0,n);
+            }
             String relative=file.toUri().getPath().substring(root.length());
             text.append(relative).append('\t').append(HexFormat.of().formatHex(digest.digest())).append('\n');
         }
@@ -78,7 +88,9 @@ public class WikiNameJoin {
     public static void main(String[] args) throws Exception {
         if(args.length!=2)throw new IllegalArgumentException("WikiNameJoin <completed-spark-export> <new-output>");
         try(JavaSparkContext sc=new JavaSparkContext(MusicBrainzSparkSettings.configuration())) {
-            sc.setLogLevel("WARN"); var hc=sc.hadoopConfiguration(); Path source=new Path(args[0]), out=new Path(args[1]);
+            sc.setLogLevel("WARN");
+            var hc=sc.hadoopConfiguration();
+            Path source=new Path(args[0]), out=new Path(args[1]);
             if(!source.getFileSystem(hc).exists(new Path(source,"COMPLETE")))throw new IOException("Incomplete source");
             if(out.getFileSystem(hc).exists(out))throw new IOException("Output already exists");
             String fingerprint=sourceFingerprint(hc,source);
@@ -104,10 +116,13 @@ public class WikiNameJoin {
             accepted.saveAsTextFile(new Path(out,"joined_evidence").toString());
             grouped.filter(t->{int n=0;for(String ignored:t._2)if(++n>1)return true;return false;}).flatMap(t->{List<String> rows=new ArrayList<>();for(String v:t._2)rows.add(t._1+"\t"+v);return rows.iterator();}).saveAsTextFile(new Path(out,"ambiguous_candidates").toString());
             long count=accepted.count();
-            try(var stream=out.getFileSystem(hc).create(new Path(out,"statistics.tsv"),false)){stream.write(("metric\tvalue\naccepted_entity_wiki_pairs\t"+count+"\n").getBytes(StandardCharsets.UTF_8));}
+            try(var stream=out.getFileSystem(hc).create(new Path(out,"statistics.tsv"),false)){stream.write(("metric\tvalue\naccepted_entity_wiki_pairs\t"+count+"\n").getBytes(StandardCharsets.UTF_8));
+            }
             if(!fingerprint.equals(sourceFingerprint(hc,source)))throw new IOException("Source changed during join");
-            try(var stream=out.getFileSystem(hc).create(new Path(out,"source_fingerprint.tsv"),false)){stream.write(fingerprint.getBytes(StandardCharsets.UTF_8));}
-            try(var stream=out.getFileSystem(hc).create(new Path(out,"COMPLETE"),false)){stream.write(("source\t"+source+"\n").getBytes(StandardCharsets.UTF_8));}
+            try(var stream=out.getFileSystem(hc).create(new Path(out,"source_fingerprint.tsv"),false)){stream.write(fingerprint.getBytes(StandardCharsets.UTF_8));
+            }
+            try(var stream=out.getFileSystem(hc).create(new Path(out,"COMPLETE"),false)){stream.write(("source\t"+source+"\n").getBytes(StandardCharsets.UTF_8));
+            }
         }
     }
 }

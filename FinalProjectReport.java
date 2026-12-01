@@ -1,17 +1,24 @@
 import java.nio.file.*;
 import java.util.*;
 
-/** Generates submission reports only from a completed FULL snapshot run. */
+ 
 public class FinalProjectReport {
     static Map<String,String> metrics(Path file)throws Exception {
-        Map<String,String> result=new LinkedHashMap<>();for(var row:MusicBrainzIndex.readTsv(file,"metric","value"))result.put(row.get("metric"),row.get("value"));return result;
+        Map<String,String> result=new LinkedHashMap<>();
+        for(var row:MusicBrainzIndex.readTsv(file,"metric","value"))result.put(row.get("metric"),row.get("value"));
+        return result;
     }
     static String table(Path file,List<String> fields)throws Exception {
-        var rows=MusicBrainzIndex.readTsv(file,fields.toArray(String[]::new));StringBuilder s=new StringBuilder("| "+String.join(" | ",fields)+" |\n|"+"---|".repeat(fields.size())+"\n");
-        for(var row:rows){s.append("| ");for(String field:fields)s.append(ExternalComparison.md(row.get(field))).append(" | ");s.append('\n');}return s.toString();
+        var rows=MusicBrainzIndex.readTsv(file,fields.toArray(String[]::new));
+        StringBuilder s=new StringBuilder("| "+String.join(" | ",fields)+" |\n|"+"---|".repeat(fields.size())+"\n");
+        for(var row:rows){s.append("| ");
+        for(String field:fields)s.append(ExternalComparison.md(row.get(field))).append(" | ");
+        s.append('\n');
+        }return s.toString();
     }
     public static void main(String[] args)throws Exception {
-        var opts=MusicBrainzLucene.options(args,0);Path spark=Path.of(MusicBrainzLucene.required(opts,"--spark")),index=Path.of(MusicBrainzLucene.required(opts,"--index"));
+        var opts=MusicBrainzLucene.options(args,0);
+        Path spark=Path.of(MusicBrainzLucene.required(opts,"--spark")),index=Path.of(MusicBrainzLucene.required(opts,"--index"));
         Path results=Path.of(MusicBrainzLucene.required(opts,"--results")),report=Path.of(MusicBrainzLucene.required(opts,"--report"));
         if(!Files.exists(spark.resolve("COMPLETE"))||!Files.exists(index.resolve("COMPLETE"))||!Files.exists(results.resolve("paired/COMPLETE"))||!Files.exists(results.resolve("similarity/COMPLETE")))throw new IllegalArgumentException("Completed Spark, index and evaluations required");
         var stats=metrics(spark.resolve("statistics.tsv"));

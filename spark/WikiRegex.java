@@ -6,7 +6,7 @@ import java.text.Normalizer;
 import java.util.*;
 import java.util.regex.*;
 
-/** Site-specific XML/wikitext REGEX extraction; no XML/HTML/wiki parser. */
+ 
 public final class WikiRegex {
     public record Page(String id, String title, String redirect, String genres, String origin,
                        String active, String labels, String artists, String released,
@@ -17,13 +17,16 @@ public final class WikiRegex {
                 (!genres.isBlank()&&(!active.isBlank()||!artists.isBlank()||!members.isBlank()||!labels.isBlank()||!instruments.isBlank()))
                 ||Pattern.compile("(?i)\\b(?:musical groups|rock groups|music groups|musicians|singers|bands|albums|composers|rappers|record producers)\\b").matcher(categories).find());
         }
-        public String tsv() { return row(id,title,redirect,genres,origin,active,labels,artists,released,categories,summary,members,pastMembers,instruments,website); }
+        public String tsv() { return row(id,title,redirect,genres,origin,active,labels,artists,released,categories,summary,members,pastMembers,instruments,website);
+        }
     }
     static String group(String regex, String text) {
-        var m = Pattern.compile(regex).matcher(text); return m.find() ? m.group(1) : "";
+        var m = Pattern.compile(regex).matcher(text);
+        return m.find() ? m.group(1) : "";
     }
-    // Decode XML exactly once: &amp;lt; is literal &lt;, not a new XML tag.
-    static String xml(String s) { return MusicBrainzRegexExtractor.decode(s); }
+     
+    static String xml(String s) { return MusicBrainzRegexExtractor.decode(s);
+    }
     public static String key(String title) {
         String s = Normalizer.normalize(title.replace('_',' '), Normalizer.Form.NFC).strip();
         s = s.replaceAll("[\\s\\p{Z}]+", " ");
@@ -38,9 +41,10 @@ public final class WikiRegex {
                 || !"en.wikipedia.org".equalsIgnoreCase(u.getHost()) || u.getRawUserInfo()!=null
                 || (u.getPort()!=-1 && u.getPort()!=443 && u.getPort()!=80)
                 || u.getRawQuery()!=null || !u.getRawPath().startsWith("/wiki/")) return "";
-            // '+' is a literal plus in a path, not form-encoded whitespace.
+             
             return key(URLDecoder.decode(u.getRawPath().substring(6).replace("+","%2B"), StandardCharsets.UTF_8));
-        } catch (RuntimeException e) { return ""; }
+        } catch (RuntimeException e) { return "";
+        }
     }
     static String clean(String value) {
         String s = value.replaceAll("(?is)<!--.*?-->|<ref\\b[^>]*>.*?</ref\\s*>|<ref\\b[^>]*/>", "");
@@ -49,7 +53,7 @@ public final class WikiRegex {
         s = s.replaceAll("(?i)\\{\\{(?:flatlist|ubl|plainlist|hlist)\\s*\\|", "");
         s = s.replaceAll("(?i)\\bclass\\s*=\\s*(?:\"[^\"]*\"|[\\w-]+)\\s*\\|", " ")
             .replaceAll("(?m)^\\s*\\*+\\s*", "; ").replace('|',';');
-        // A bounded regex cleanup, not a complete recursive template interpreter.
+         
         for (int i=0;i<5;i++) s=s.replaceAll("\\{\\{[^{}]*}}", " ");
         return s.replaceAll("(?is)<[^>]*>", " ").replaceAll("'{2,5}", "")
             .replaceAll("[{}]", " ").replaceAll("[\\s\\p{Z}]+", " ").strip()
@@ -72,14 +76,14 @@ public final class WikiRegex {
         String text=xml(textMatch.group(1)==null?"":textMatch.group(1));
         return extractContent(id,title,redirect,text);
     }
-    /** Already decoded XML values (decoded from the dump envelope), with REGEX wikitext extraction. */
+     
     public static Page extractContent(String id,String title,String redirect,String text) {
         redirect=redirect==null?"":key(redirect.split("#",2)[0]);
         Set<String> cats=new TreeSet<>();
         var cm=Pattern.compile("(?i)\\[\\[Category:([^]\\n|]+)(?:\\|[^]\\n]*)?\\]\\]").matcher(text);
         while(cm.find()) cats.add(cm.group(1).strip());
         String lead=text.split("(?m)^==",2)[0];
-        // Remove balanced templates iteratively before cleaning the introductory text.
+         
         for(int i=0;i<20;i++) lead=lead.replaceAll("(?s)\\{\\{[^{}]*}}", " ");
         lead=clean(lead.replaceAll("(?i)\\[\\[Category:[^]]*\\]\\]", ""));
         if(lead.length()>2000) lead=lead.substring(0,2000);
@@ -95,7 +99,7 @@ public final class WikiRegex {
         String domain=group("(?i)\\{\\{(?:url|official website)\\s*\\|\\s*(?:1=)?([^}|\\s]+)",value);
         return domain.matches("[A-Za-z0-9.-]+\\.[A-Za-z]{2,}(?:/[^\\s]*)?")?"https://"+domain:"";
     }
-    /** Domain selection, not a claim to interpret every Wikipedia template. */
+     
     public static boolean musical(Page page) {
         return page.music();
     }

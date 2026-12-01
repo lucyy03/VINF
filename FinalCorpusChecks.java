@@ -1,7 +1,7 @@
 import java.nio.file.*;
 import java.util.*;
 
-/** Frozen independent DOM expectations versus both REGEX code and final persisted TSV. */
+ 
 public class FinalCorpusChecks {
     private static final String RUN = "2026-10-22_17-15-40_1520030084247990884";
     private static Map<String,List<Map<String,String>>> byPage(Path file) throws Exception {
@@ -15,23 +15,34 @@ public class FinalCorpusChecks {
     static Map<String,String> fresh(MusicBrainzRegexExtractor.Extraction e) {
         Map<String,String> result=new LinkedHashMap<>(e.fields());
         e.details().fields().forEach((k,v)->result.put("detail."+k,v));
-        result.put("track_count",""+e.details().tracks().size());result.put("label_count",""+e.details().labels().size());result.put("event_count",""+e.events().size());
+        result.put("track_count",""+e.details().tracks().size());
+        result.put("label_count",""+e.details().labels().size());
+        result.put("event_count",""+e.events().size());
         for(int i=0;i<e.details().tracks().size();i++) {
             var t=e.details().tracks().get(i);
             indexed(result,"track",i,Map.of("mbid",t.mbid(),"position",t.position(),"name",t.name(),"recording_mbid",t.recordingMbid(),"duration",t.duration(),"duration_ms",t.durationMs()));
         }
-        for(int i=0;i<e.details().labels().size();i++) {var l=e.details().labels().get(i);indexed(result,"label",i,Map.of("mbid",l.mbid(),"name",l.name(),"catalog_numbers",l.catalogNumbers()));}
-        for(int i=0;i<e.events().size();i++) {var event=e.events().get(i);indexed(result,"event",i,Map.of("country",event.country(),"date",event.date()));}
+        for(int i=0;i<e.details().labels().size();i++) {var l=e.details().labels().get(i);
+        indexed(result,"label",i,Map.of("mbid",l.mbid(),"name",l.name(),"catalog_numbers",l.catalogNumbers()));
+        }
+        for(int i=0;i<e.events().size();i++) {var event=e.events().get(i);
+        indexed(result,"event",i,Map.of("country",event.country(),"date",event.date()));
+        }
         return result;
     }
     public static void main(String[] args) throws Exception {
         if(args.length>1)throw new IllegalArgumentException("FinalCorpusChecks [crawl-directory]");
         Path run=Path.of(args.length==0?"crawler-output/"+RUN:args[0]).toRealPath();
         Path root=Path.of("analysis-output",run.getFileName().toString()),rx=root.resolve("regex");
-        var entities=byPage(rx.resolve("entities.tsv"));var details=byPage(rx.resolve("entity_details.tsv"));
-        var tracks=byPage(rx.resolve("tracks.tsv"));var labels=byPage(rx.resolve("labels.tsv"));var events=byPage(rx.resolve("release_events.tsv"));
+        var entities=byPage(rx.resolve("entities.tsv"));
+        var details=byPage(rx.resolve("entity_details.tsv"));
+        var tracks=byPage(rx.resolve("tracks.tsv"));
+        var labels=byPage(rx.resolve("labels.tsv"));
+        var events=byPage(rx.resolve("release_events.tsv"));
         var fixtures=MusicBrainzIndex.readTsv(Path.of("test-fixtures/final-corpus-golden-20.tsv"),"page_id","source_url","entity_type","html_file","sha256","field","expected");
-        Map<String,Map<String,String>> actual=new HashMap<>(),stored=new HashMap<>();Set<String> checked=new HashSet<>();int failures=0;
+        Map<String,Map<String,String>> actual=new HashMap<>(),stored=new HashMap<>();
+        Set<String> checked=new HashSet<>();
+        int failures=0;
         StringBuilder report=new StringBuilder("page_id\tsource_url\tfield\texpected\tregex_value\tstored_value\tresult\n");
         for(var test:fixtures) {
             String id=test.get("page_id"),url=test.get("source_url");
@@ -45,10 +56,20 @@ public class FinalCorpusChecks {
                 actual.put(id,fresh(MusicBrainzRegexExtractor.extract(url,Files.readString(file))));
                 Map<String,String> values=new LinkedHashMap<>(entity);
                 details.get(id).get(0).forEach((k,v)->values.put("detail."+k,v));
-                var ts=tracks.getOrDefault(id,List.of());var ls=labels.getOrDefault(id,List.of());var es=events.getOrDefault(id,List.of());
-                values.put("track_count",""+ts.size());values.put("label_count",""+ls.size());values.put("event_count",""+es.size());
-                for(int i=0;i<ts.size();i++) {var t=new LinkedHashMap<>(ts.get(i));t.put("mbid",t.get("track_mbid"));indexed(values,"track",i,t);}
-                for(int i=0;i<ls.size();i++) {var l=new LinkedHashMap<>(ls.get(i));l.put("mbid",l.get("label_mbid"));indexed(values,"label",i,l);}
+                var ts=tracks.getOrDefault(id,List.of());
+                var ls=labels.getOrDefault(id,List.of());
+                var es=events.getOrDefault(id,List.of());
+                values.put("track_count",""+ts.size());
+                values.put("label_count",""+ls.size());
+                values.put("event_count",""+es.size());
+                for(int i=0;i<ts.size();i++) {var t=new LinkedHashMap<>(ts.get(i));
+                t.put("mbid",t.get("track_mbid"));
+                indexed(values,"track",i,t);
+                }
+                for(int i=0;i<ls.size();i++) {var l=new LinkedHashMap<>(ls.get(i));
+                l.put("mbid",l.get("label_mbid"));
+                indexed(values,"label",i,l);
+                }
                 for(int i=0;i<es.size();i++)indexed(values,"event",i,es.get(i));
                 stored.put(id,values);
             }

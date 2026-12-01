@@ -3,7 +3,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 
-/** Offline regression checks; makes no network requests. */
+ 
 public class CrawlerChecks {
     private static Object call(Class<?> type, String name, Class<?>[] parameters, Object target,
                                Object... arguments) throws Exception {
@@ -83,7 +83,7 @@ public class CrawlerChecks {
             new java.util.HashSet<>(Set.of(start, pending)), new java.util.HashSet<>(Set.of(start)),
             new java.util.HashSet<>(Set.of(start + "\t" + pending)), new java.util.HashSet<>(), 1);
         call(checkpointClass, "save", new Class<?>[]{String.class}, checkpoint, "ACTIVE");
-        // Simulate a crash after writing page two and appending TSV rows, before committing.
+         
         for (String name : names) Files.writeString(directory.resolve(name), "partial page two\n",
             java.nio.file.StandardOpenOption.APPEND);
         Files.writeString(directory.resolve("html/0002.html"), "incomplete page two");
@@ -97,10 +97,11 @@ public class CrawlerChecks {
             "Roll back uncommitted TSV writes: " + name);
         check(!Files.exists(directory.resolve("html/0002.html")), "Remove uncommitted HTML");
         check(Files.readString(directory.resolve("html/0001.html")).equals("saved page one"), "Preserve committed HTML");
-        // Simulate successful retry/commit: next recovery must retain page two.
+         
         queue.clear();
         Files.writeString(directory.resolve("html/0002.html"), "complete page two");
-        var pagesField = checkpointClass.getDeclaredField("pages"); pagesField.setAccessible(true);
+        var pagesField = checkpointClass.getDeclaredField("pages");
+        pagesField.setAccessible(true);
         pagesField.set(checkpoint, 2);
         call(checkpointClass, "save", new Class<?>[]{String.class}, checkpoint, "ACTIVE");
         recovered = call(checkpointClass, "read", new Class<?>[]{Path.class}, null, directory);
@@ -110,7 +111,7 @@ public class CrawlerChecks {
         call(MusicBrainzCrawler.class, "markCheckpointStopped", new Class<?>[]{Path.class}, null, directory);
         recovered = call(checkpointClass, "read", new Class<?>[]{Path.class}, null, directory);
         check(field(recovered, "state").equals("STOPPED"), "Site stops must not become crash retries");
-        // Missing committed output must fail before truncating any other file.
+         
         Files.writeString(directory.resolve("pages.tsv"), "tail", java.nio.file.StandardOpenOption.APPEND);
         Files.writeString(directory.resolve("external_links.tsv"), "");
         try {
@@ -131,18 +132,24 @@ public class CrawlerChecks {
         var directoryField = MusicBrainzCrawler.class.getDeclaredField("checkpointDirectory");
         var requestsField = MusicBrainzCrawler.class.getDeclaredField("requestCount");
         var timeField = MusicBrainzCrawler.class.getDeclaredField("lastRequestStartedAtMs");
-        directoryField.setAccessible(true); requestsField.setAccessible(true); timeField.setAccessible(true);
+        directoryField.setAccessible(true);
+        requestsField.setAccessible(true);
+        timeField.setAccessible(true);
         Object oldDirectory = directoryField.get(null), oldRequests = requestsField.get(null), oldTime = timeField.get(null);
         try {
-            directoryField.set(null, directory); requestsField.setInt(null, 10);
+            directoryField.set(null, directory);
+            requestsField.setInt(null, 10);
             call(MusicBrainzCrawler.class, "reserveRequest", new Class<?>[]{}, null);
             long savedTime = timeField.getLong(null);
-            requestsField.setInt(null, 0); timeField.setLong(null, 0);
+            requestsField.setInt(null, 0);
+            timeField.setLong(null, 0);
             call(MusicBrainzCrawler.class, "loadRequestState", new Class<?>[]{Path.class}, null, directory);
             check(requestsField.getInt(null) == 11 && timeField.getLong(null) == savedTime,
                 "Recovery must preserve requests consumed after the page checkpoint and last request timing");
         } finally {
-            directoryField.set(null, oldDirectory); requestsField.set(null, oldRequests); timeField.set(null, oldTime);
+            directoryField.set(null, oldDirectory);
+            requestsField.set(null, oldRequests);
+            timeField.set(null, oldTime);
         }
     }
 }

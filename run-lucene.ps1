@@ -5,7 +5,7 @@ try {
     if (-not $LuceneArgs -or $LuceneArgs[0] -notin @('build','search')) { throw 'Use build or search followed by Lucene options.' }
     & mvn -q '-Dmaven.repo.local=.maven-repository' compile dependency:build-classpath '-Dmdep.outputFile=target/lucene-classpath.txt'
     if ($LASTEXITCODE -ne 0) { throw 'Maven build failed' }
-    # Preserve Lucene phrase quotes on Windows PowerShell 5 as well as PS 7.
+    
     function Quote-NativeArgument([string]$Value) {
         $escaped = [regex]::Replace($Value, '(\\*)"', '$1$1\"')
         $escaped = [regex]::Replace($escaped, '(\\+)$', '$1$1')

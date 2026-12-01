@@ -41,7 +41,7 @@ public class MusicBrainzCrawler {
     private static final java.util.Map<String, String> ORIGINS = new java.util.HashMap<>();
     private static int MAX_PAGES = 1000;
     private static int MAX_DEPTH = 10;
-    // Includes robots.txt, verification POSTs, redirects and unsuccessful requests.
+     
     private static int MAX_REQUESTS = 4100;
     private static int MAX_FRONTIER = 20000;
     private static long MIN_FREE_BYTES = 512L * 1024 * 1024;
@@ -67,8 +67,10 @@ public class MusicBrainzCrawler {
 
     private static Path OUTPUT_ROOT = Path.of("crawler-output");
     private static final CrawlTransport LIVE_TRANSPORT = new CrawlTransport() {
-        public RobotsFetch robots() throws IOException, InterruptedException, StopCrawlException { return fetchLiveRobotsTxt(); }
-        public PageResponse page(String url) throws IOException, InterruptedException, StopCrawlException { return downloadLivePage(url); }
+        public RobotsFetch robots() throws IOException, InterruptedException, StopCrawlException { return fetchLiveRobotsTxt();
+        }
+        public PageResponse page(String url) throws IOException, InterruptedException, StopCrawlException { return downloadLivePage(url);
+        }
     };
     private static CrawlTransport transport = LIVE_TRANSPORT;
     private interface CrawlTransport {
@@ -85,7 +87,9 @@ public class MusicBrainzCrawler {
     public static void main(String[] args) {
         try {
             configure(args);
-            if (requestedMode != null && requestedMode.equals("help")) { printUsage(); return; }
+            if (requestedMode != null && requestedMode.equals("help")) { printUsage();
+            return;
+            }
             Files.createDirectories(OUTPUT_ROOT);
             try (java.nio.channels.FileChannel lockChannel = java.nio.channels.FileChannel.open(
                     OUTPUT_ROOT.resolve("crawler.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
@@ -123,8 +127,8 @@ public class MusicBrainzCrawler {
             System.out.println(("extend".equals(requestedMode) ? "Opening completed crawl " : "Recovering ")
                 + outputDirectory + "; completed pages: " + recovered.pages);
             if (!"extend".equals(requestedMode) && (recovered.pages >= MAX_PAGES || recovered.queue.isEmpty())) {
-                // The process may have died after the last page commit but before
-                // publishing its terminal state. Finalize locally, without HTTP.
+                 
+                 
                 String state = recovered.pages >= MAX_PAGES ? "COMPLETE" : "EXHAUSTED";
                 recovered.save(state);
                 atomicText(outputDirectory.resolve("run_summary.tsv"), "metric\tvalue\nstate\t" + state
@@ -213,17 +217,22 @@ public class MusicBrainzCrawler {
         Set<String> savedInternalEdges = recovered == null ? new HashSet<>() : recovered.internalEdges;
         Set<String> savedExternalEdges = recovered == null ? new HashSet<>() : recovered.externalEdges;
         if (recovered == null) {
-            for (String seed : SEEDS) { queue.add(new CrawlItem(seed, 0)); queued.add(seed); ORIGINS.put(seed, seed); }
+            for (String seed : SEEDS) { queue.add(new CrawlItem(seed, 0));
+            queued.add(seed);
+            ORIGINS.put(seed, seed);
+            }
             atomicText(outputDirectory.resolve("seed_sources.tsv"), "url\n" + String.join("\n", SEEDS) + "\n");
         } else {
-            ORIGINS.clear(); ORIGINS.putAll(recovered.origins);
+            ORIGINS.clear();
+            ORIGINS.putAll(recovered.origins);
             for (String url : visited) ORIGINS.putIfAbsent(url, START_URL);
             for (CrawlItem item : queue) ORIGINS.putIfAbsent(item.url(), START_URL);
         }
         int successfulPages = recovered == null ? 0 : recovered.pages;
-        // Each source is processed once and extractLinks already deduplicates targets.
-        // Historical edge sets need not live in memory or grow the recovery state.
-        savedInternalEdges.clear(); savedExternalEdges.clear();
+         
+         
+        savedInternalEdges.clear();
+        savedExternalEdges.clear();
         Checkpoint checkpoint = recovered != null ? recovered : new Checkpoint(outputDirectory, queue, queued, visited,
             savedInternalEdges, savedExternalEdges, successfulPages);
         if ("extend".equals(requestedMode)) {
@@ -235,15 +244,17 @@ public class MusicBrainzCrawler {
             expanded.storageId = java.util.UUID.randomUUID().toString().replace("-", "");
             for (CrawlItem next : plan.queue) expanded.queued.add(next.url());
             ORIGINS.putAll(plan.origins);
-            // Appended admissions are committed with the new base; an interrupted preparation
-            // is rolled back using the old manifest's OUTPUT offsets on the next attempt.
+             
+             
             for (String edge : plan.admissions) writeLine(internalLinksFile, edge + "\ttrue");
             atomicText(outputDirectory.resolve("extension-" + expanded.storageId + ".tsv"),
                 "metric\tvalue\nprevious_state\t" + recovered.state + "\nprevious_pages\t" + recovered.pages
                 + "\nnew_depth\t" + MAX_DEPTH + "\nnew_target\t" + MAX_PAGES + "\nfrontier\t" + plan.queue.size()
                 + "\nrequests_already_used\t" + requestCount + "\n");
-            queue = expanded.queue; queued = expanded.queued;
-            savedInternalEdges = expanded.internalEdges; savedExternalEdges = expanded.externalEdges;
+            queue = expanded.queue;
+            queued = expanded.queued;
+            savedInternalEdges = expanded.internalEdges;
+            savedExternalEdges = expanded.externalEdges;
             checkpoint = expanded;
             System.out.println("Extending existing crawl; retained pages: " + successfulPages + "; initial frontier: " + queue.size());
         }
@@ -263,8 +274,11 @@ public class MusicBrainzCrawler {
             }
             checkDiskSpace(outputDirectory);
             if (robotsRefreshDue()) {
-                try { refreshRobots(); }
-                catch (StopCrawlException e) { markCheckpointStopped(outputDirectory); throw e; }
+                try { refreshRobots();
+                }
+                catch (StopCrawlException e) { markCheckpointStopped(outputDirectory);
+                throw e;
+                }
             }
             robotsRules = activeRobots;
             CrawlItem item = pollNext(queue, visited);
@@ -330,8 +344,8 @@ public class MusicBrainzCrawler {
                         + e.getMessage()
                 );
 
-                // Keep the pre-page checkpoint for transport failures. Site blocks are
-                // deliberate stops and must not become automatic recovery retries.
+                 
+                 
                 int status = Integer.parseInt(e.statusCode());
                 if (status == 403 || status == 429 || status >= 500
                     || e.getMessage().startsWith("Browser verification/access challenge"))
@@ -514,11 +528,13 @@ public class MusicBrainzCrawler {
                 }
             }
 
-            savedInternalEdges.clear(); savedExternalEdges.clear();
+            savedInternalEdges.clear();
+            savedExternalEdges.clear();
             checkpoint.pages = successfulPages;
             checkpoint.save("ACTIVE");
             if (browserTransport != null && successfulPages % BROWSER_RECYCLE_PAGES == 0) {
-                browserTransport.close(); browserTransport = null;
+                browserTransport.close();
+                browserTransport = null;
             }
 
             System.out.println(
@@ -589,16 +605,29 @@ public class MusicBrainzCrawler {
     }
 
     private static void configure(String[] args) throws IOException {
-        requestedMode = null; explicitOptions.clear();
-        BREADTH = false; RELEASES_PER_GROUP = 3; ALBUMS_PER_ARTIST = 20; MAX_LIST_PAGES = 20; ARTIST_LINKS = 3; SEEDS = new ArrayList<>(); ORIGINS.clear();
+        requestedMode = null;
+        explicitOptions.clear();
+        BREADTH = false;
+        RELEASES_PER_GROUP = 3;
+        ALBUMS_PER_ARTIST = 20;
+        MAX_LIST_PAGES = 20;
+        ARTIST_LINKS = 3;
+        SEEDS = new ArrayList<>();
+        ORIGINS.clear();
         for (int i = 0; i < args.length; i++) {
             String key = args[i];
-            if (key.equals("--help")) { requestedMode = "help"; continue; }
+            if (key.equals("--help")) { requestedMode = "help";
+            continue;
+            }
             if (key.equals("--fresh") || key.equals("--recover") || key.equals("--extend") || key.equals("--plan")) {
                 if (requestedMode != null) throw new IOException("Choose one mode only.");
-                requestedMode = key.substring(2); continue;
+                requestedMode = key.substring(2);
+                continue;
             }
-            if (key.equals("--breadth")) { BREADTH = true; explicitOptions.add(key); continue; }
+            if (key.equals("--breadth")) { BREADTH = true;
+            explicitOptions.add(key);
+            continue;
+            }
             if (key.equals("--seeds")) {
                 if (!explicitOptions.add(key) || ++i >= args.length) throw new IOException("Missing/duplicate --seeds file");
                 List<String> rows = Files.readAllLines(Path.of(args[i]), StandardCharsets.UTF_8);
@@ -611,12 +640,14 @@ public class MusicBrainzCrawler {
                     if (!SEEDS.contains(normalized)) SEEDS.add(normalized);
                 }
                 if (SEEDS.isEmpty() || SEEDS.size() > 1000) throw new IOException("Provide 1..1000 distinct seeds");
-                BREADTH = true; continue;
+                BREADTH = true;
+                continue;
             }
             if (key.equals("--start-url")) {
                 if (!explicitOptions.add(key) || ++i >= args.length || !isRelevantEntityUrl(args[i]) || MusicBrainzUrls.page(args[i]) > 1)
                     throw new IOException("--start-url must be a MusicBrainz entity HTTPS URL");
-                START_URL = normalizeUrl(args[i], args[i]); continue;
+                START_URL = normalizeUrl(args[i], args[i]);
+                continue;
             }
             if (!Set.of("--pages", "--depth", "--max-requests", "--max-frontier", "--min-free-mib", "--releases-per-group", "--albums-per-artist", "--list-pages", "--artist-links").contains(key)
                 || !explicitOptions.add(key) || ++i >= args.length) throw new IOException("Invalid option: " + key);
@@ -633,11 +664,13 @@ public class MusicBrainzCrawler {
                     case "--max-frontier" -> MAX_FRONTIER = value;
                     case "--min-free-mib" -> MIN_FREE_BYTES = Math.multiplyExact((long) value, 1048576L);
                 }
-            } catch (RuntimeException e) { throw new IOException("Invalid numeric option: " + key, e); }
+            } catch (RuntimeException e) { throw new IOException("Invalid numeric option: " + key, e);
+            }
         }
         if (explicitOptions.contains("--seeds") && explicitOptions.contains("--start-url"))
             throw new IOException("Choose --seeds or --start-url, not both");
-        if (SEEDS.isEmpty()) SEEDS.add(START_URL); else START_URL = SEEDS.get(0);
+        if (SEEDS.isEmpty()) SEEDS.add(START_URL);
+        else START_URL = SEEDS.get(0);
         if (BREADTH && !explicitOptions.contains("--depth")) MAX_DEPTH = 6;
         if (!explicitOptions.contains("--max-requests")) {
             long budget = 4L * MAX_PAGES + 100;
@@ -648,7 +681,12 @@ public class MusicBrainzCrawler {
     }
 
     private static void adoptSavedConfiguration(Path directory) throws IOException {
-        List<String> savedSeeds = new ArrayList<>(); boolean savedBreadth = false; int savedLimit = 3; int savedAlbums = Integer.MAX_VALUE; int savedListPages = 0; int savedArtistLinks = Integer.MAX_VALUE;
+        List<String> savedSeeds = new ArrayList<>();
+        boolean savedBreadth = false;
+        int savedLimit = 3;
+        int savedAlbums = Integer.MAX_VALUE;
+        int savedListPages = 0;
+        int savedArtistLinks = Integer.MAX_VALUE;
         for (String line : Files.readAllLines(directory.resolve("checkpoint.tsv"))) {
             String[] fields = line.split("\t");
             try {
@@ -659,9 +697,12 @@ public class MusicBrainzCrawler {
                     if (!isRelevantEntityUrl(start)) throw new IOException("Invalid saved start URL");
                     START_URL = start;
                     int pages = Integer.parseInt(fields[2]), depth = Integer.parseInt(fields[3]), requests = Integer.parseInt(fields[4]);
-                    requireSavedOption("--pages", MAX_PAGES, pages); requireSavedOption("--depth", MAX_DEPTH, depth);
+                    requireSavedOption("--pages", MAX_PAGES, pages);
+                    requireSavedOption("--depth", MAX_DEPTH, depth);
                     requireSavedOption("--max-requests", MAX_REQUESTS, requests);
-                    MAX_PAGES = pages; MAX_DEPTH = depth; MAX_REQUESTS = requests;
+                    MAX_PAGES = pages;
+                    MAX_DEPTH = depth;
+                    MAX_REQUESTS = requests;
                 } else if (fields[0].equals("SEED")) {
                     String seed = decoded(fields[1]);
                     if (!isRelevantEntityUrl(seed) || savedSeeds.contains(seed) || savedSeeds.size() >= 1000)
@@ -669,28 +710,37 @@ public class MusicBrainzCrawler {
                     savedSeeds.add(seed);
                 } else if (fields[0].equals("BREADTH")) {
                     if (!Set.of("true", "false").contains(fields[1])) throw new IOException("Invalid breadth mode");
-                    savedBreadth = Boolean.parseBoolean(fields[1]); savedLimit = Integer.parseInt(fields[2]);
+                    savedBreadth = Boolean.parseBoolean(fields[1]);
+                    savedLimit = Integer.parseInt(fields[2]);
                     if (fields.length > 3) savedAlbums = Integer.parseInt(fields[3]);
                 } else if (fields[0].equals("ARTIST_LINKS")) {
                     savedArtistLinks = Integer.parseInt(fields[1]);
                 } else if (fields[0].equals("PAGINATION")) {
                     savedListPages = Integer.parseInt(fields[1]);
                 } else if (fields[0].equals("SETTINGS")) {
-                    int frontier = Integer.parseInt(fields[1]); long free = Long.parseLong(fields[2]);
+                    int frontier = Integer.parseInt(fields[1]);
+                    long free = Long.parseLong(fields[2]);
                     requireSavedOption("--max-frontier", MAX_FRONTIER, frontier);
                     requireSavedOption("--min-free-mib", MIN_FREE_BYTES, free);
-                    MAX_FRONTIER = frontier; MIN_FREE_BYTES = free;
+                    MAX_FRONTIER = frontier;
+                    MIN_FREE_BYTES = free;
                 }
-            } catch (RuntimeException e) { throw new IOException("Invalid saved configuration", e); }
+            } catch (RuntimeException e) { throw new IOException("Invalid saved configuration", e);
+            }
         }
         if (savedSeeds.isEmpty()) savedSeeds.add(START_URL);
         if (explicitOptions.contains("--seeds") && !savedSeeds.equals(SEEDS)) throw new IOException("Recovery must keep saved seeds");
         if (explicitOptions.contains("--breadth") && !savedBreadth) throw new IOException("Cannot change strategy during recovery");
         requireSavedOption("--releases-per-group", RELEASES_PER_GROUP, savedLimit);
         requireSavedOption("--albums-per-artist", ALBUMS_PER_ARTIST, savedAlbums);
-        requireSavedOption("--list-pages", MAX_LIST_PAGES, savedListPages); MAX_LIST_PAGES = savedListPages;
-        requireSavedOption("--artist-links", ARTIST_LINKS, savedArtistLinks); ARTIST_LINKS = savedArtistLinks;
-        SEEDS = savedSeeds; BREADTH = savedBreadth; RELEASES_PER_GROUP = savedLimit; ALBUMS_PER_ARTIST = savedAlbums;
+        requireSavedOption("--list-pages", MAX_LIST_PAGES, savedListPages);
+        MAX_LIST_PAGES = savedListPages;
+        requireSavedOption("--artist-links", ARTIST_LINKS, savedArtistLinks);
+        ARTIST_LINKS = savedArtistLinks;
+        SEEDS = savedSeeds;
+        BREADTH = savedBreadth;
+        RELEASES_PER_GROUP = savedLimit;
+        ALBUMS_PER_ARTIST = savedAlbums;
         validateConfiguration();
     }
 
@@ -729,19 +779,28 @@ public class MusicBrainzCrawler {
             final java.util.concurrent.CompletableFuture<byte[]> result = new java.util.concurrent.CompletableFuture<>();
             final java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
             java.util.concurrent.Flow.Subscription subscription;
-            public java.util.concurrent.CompletionStage<byte[]> getBody() { return result; }
-            public void onSubscribe(java.util.concurrent.Flow.Subscription value) { subscription = value; value.request(1); }
+            public java.util.concurrent.CompletionStage<byte[]> getBody() { return result;
+            }
+            public void onSubscribe(java.util.concurrent.Flow.Subscription value) { subscription = value;
+            value.request(1);
+            }
             public void onNext(List<java.nio.ByteBuffer> buffers) {
                 for (var buffer : buffers) {
                     if (bytes.size() + (long) buffer.remaining() > limit) {
-                        subscription.cancel(); result.completeExceptionally(new IOException("Response exceeds byte limit")); return;
+                        subscription.cancel();
+                        result.completeExceptionally(new IOException("Response exceeds byte limit"));
+                        return;
                     }
-                    byte[] part = new byte[buffer.remaining()]; buffer.get(part); bytes.writeBytes(part);
+                    byte[] part = new byte[buffer.remaining()];
+                    buffer.get(part);
+                    bytes.writeBytes(part);
                 }
                 subscription.request(1);
             }
-            public void onError(Throwable error) { result.completeExceptionally(error); }
-            public void onComplete() { result.complete(bytes.toByteArray()); }
+            public void onError(Throwable error) { result.completeExceptionally(error);
+            }
+            public void onComplete() { result.complete(bytes.toByteArray());
+            }
         };
     }
 
@@ -757,17 +816,18 @@ public class MusicBrainzCrawler {
             while (buffer.hasRemaining()) channel.write(buffer);
             channel.force(true);
         }
-        // Do not fall back to a non-atomic replacement: the old checkpoint must remain intact.
+         
         for (int attempt = 0; ; attempt++) {
             try {
                 Files.move(temporary, target, java.nio.file.StandardCopyOption.ATOMIC_MOVE,
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 break;
             } catch (java.nio.file.AccessDeniedException e) {
-                // Windows scanners can briefly hold the destination. Retry only this
-                // local atomic rename; never weaken atomicity or repeat a web request.
+                 
+                 
                 if (attempt >= 7) throw e;
-                try { Thread.sleep(Math.min(200, 25L << attempt)); }
+                try { Thread.sleep(Math.min(200, 25L << attempt));
+                }
                 catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
                     throw new java.io.InterruptedIOException("Interrupted while committing checkpoint");
@@ -788,7 +848,7 @@ public class MusicBrainzCrawler {
         if (requestCount >= MAX_REQUESTS) throw new IOException("Total request budget exhausted.");
         requestCount++;
         lastRequestStartedAtMs = System.currentTimeMillis();
-        // Persist before sending: a crash may overcount a request, but cannot reset the budget.
+         
         if (checkpointDirectory != null) atomicText(checkpointDirectory.resolve("request_state.tsv"),
             requestCount + "\t" + lastRequestStartedAtMs + "\t" + requestDelayMs + "\n");
     }
@@ -811,7 +871,8 @@ public class MusicBrainzCrawler {
             requestDelayMs = Math.max(MIN_DELAY_MS, Long.parseLong(fields[2]));
             if (requestCount < 0 || requestCount > MAX_REQUESTS || lastRequestStartedAtMs < 0)
                 throw new IllegalArgumentException("invalid request state");
-        } catch (RuntimeException e) { throw new IOException("Invalid saved request state", e); }
+        } catch (RuntimeException e) { throw new IOException("Invalid saved request state", e);
+        }
     }
 
     private static void markCheckpointStopped(Path directory) throws IOException {
@@ -870,24 +931,33 @@ public class MusicBrainzCrawler {
     private static final Set<String> EXTEND_OPTIONS = Set.of("--pages", "--depth", "--albums-per-artist",
         "--releases-per-group", "--artist-links", "--list-pages", "--max-frontier", "--max-requests");
 
-    private static boolean isExtensionMode() { return "extend".equals(requestedMode) || "plan".equals(requestedMode); }
+    private static boolean isExtensionMode() { return "extend".equals(requestedMode) || "plan".equals(requestedMode);
+    }
 
     private static int extensionValue(String key) {
         return switch (key) {
-            case "--pages" -> MAX_PAGES; case "--depth" -> MAX_DEPTH;
-            case "--albums-per-artist" -> ALBUMS_PER_ARTIST; case "--releases-per-group" -> RELEASES_PER_GROUP;
-            case "--artist-links" -> ARTIST_LINKS; case "--list-pages" -> MAX_LIST_PAGES;
-            case "--max-frontier" -> MAX_FRONTIER; case "--max-requests" -> MAX_REQUESTS;
+            case "--pages" -> MAX_PAGES;
+            case "--depth" -> MAX_DEPTH;
+            case "--albums-per-artist" -> ALBUMS_PER_ARTIST;
+            case "--releases-per-group" -> RELEASES_PER_GROUP;
+            case "--artist-links" -> ARTIST_LINKS;
+            case "--list-pages" -> MAX_LIST_PAGES;
+            case "--max-frontier" -> MAX_FRONTIER;
+            case "--max-requests" -> MAX_REQUESTS;
             default -> throw new IllegalArgumentException("Unsupported extension option");
         };
     }
 
     private static void setExtensionValue(String key, int value) {
         switch (key) {
-            case "--pages" -> MAX_PAGES = value; case "--depth" -> MAX_DEPTH = value;
-            case "--albums-per-artist" -> ALBUMS_PER_ARTIST = value; case "--releases-per-group" -> RELEASES_PER_GROUP = value;
-            case "--artist-links" -> ARTIST_LINKS = value; case "--list-pages" -> MAX_LIST_PAGES = value;
-            case "--max-frontier" -> MAX_FRONTIER = value; case "--max-requests" -> MAX_REQUESTS = value;
+            case "--pages" -> MAX_PAGES = value;
+            case "--depth" -> MAX_DEPTH = value;
+            case "--albums-per-artist" -> ALBUMS_PER_ARTIST = value;
+            case "--releases-per-group" -> RELEASES_PER_GROUP = value;
+            case "--artist-links" -> ARTIST_LINKS = value;
+            case "--list-pages" -> MAX_LIST_PAGES = value;
+            case "--max-frontier" -> MAX_FRONTIER = value;
+            case "--max-requests" -> MAX_REQUESTS = value;
             default -> throw new IllegalArgumentException("Unsupported extension option");
         }
     }
@@ -903,8 +973,10 @@ public class MusicBrainzCrawler {
             for (String line : lines.skip(1).toList()) {
                 String[] row = line.split("\t", -1);
                 if (row.length != 6) throw new IOException("Invalid saved page metadata");
-                try { depths.put(row[1], Integer.parseInt(row[2])); }
-                catch (NumberFormatException e) { throw new IOException("Invalid saved depth", e); }
+                try { depths.put(row[1], Integer.parseInt(row[2]));
+                }
+                catch (NumberFormatException e) { throw new IOException("Invalid saved depth", e);
+                }
             }
         }
         loadAdmissions(previous.directory);
@@ -931,7 +1003,9 @@ public class MusicBrainzCrawler {
                 if (BREADTH && ((sourceType.equals("artist") && targetType.equals("release-group") && counts[0] >= ALBUMS_PER_ARTIST)
                     || (sourceType.equals("release-group") && targetType.equals("release") && counts[1] >= RELEASES_PER_GROUP)
                     || (!sameListing && targetType.equals("artist") && counts[2] >= ARTIST_LINKS))) continue;
-                known.add(target); pending.add(new CrawlItem(target, depth)); admissions.add(source + "\t" + target);
+                known.add(target);
+                pending.add(new CrawlItem(target, depth));
+                admissions.add(source + "\t" + target);
                 origins.put(target, origins.getOrDefault(source, START_URL));
                 if (sourceType.equals("artist") && targetType.equals("release-group")) counts[0]++;
                 if (sourceType.equals("release-group") && targetType.equals("release")) counts[1]++;
@@ -958,9 +1032,10 @@ public class MusicBrainzCrawler {
         }
     }
 
-    private static String entityType(String url) { return java.net.URI.create(url).getPath().split("/")[1]; }
+    private static String entityType(String url) { return java.net.URI.create(url).getPath().split("/")[1];
+    }
 
-    // Keep breadth-first depth ordering, balancing attempts between seed branches.
+     
     private static CrawlItem pollNext(Queue<CrawlItem> queue, Set<String> visited) {
         if (!BREADTH) return queue.poll();
         java.util.Map<String, Integer> counts = new java.util.HashMap<>();
@@ -987,11 +1062,17 @@ public class MusicBrainzCrawler {
                 int[] values = counts.computeIfAbsent(ORIGINS.getOrDefault(url, START_URL), k -> new int[5]);
                 if (MusicBrainzUrls.page(url) > 1) values[4]++;
                 if (!countedEntities.add(MusicBrainzUrls.canonical(url))) continue;
-                switch (entityType(url)) { case "artist" -> values[1]++; case "release-group" -> values[2]++; case "release" -> values[3]++; }
+                switch (entityType(url)) { case "artist" -> values[1]++;
+                case "release-group" -> values[2]++;
+                case "release" -> values[3]++;
+                }
             }
         }
         StringBuilder report = new StringBuilder("seed_url\tattempted\tartists\trelease_groups\treleases\tlisting_pages\n");
-        for (var entry : counts.entrySet()) { report.append(entry.getKey()); for (int value : entry.getValue()) report.append('\t').append(value); report.append('\n'); }
+        for (var entry : counts.entrySet()) { report.append(entry.getKey());
+        for (int value : entry.getValue()) report.append('\t').append(value);
+        report.append('\n');
+        }
         atomicText(directory.resolve("breadth_coverage.tsv"), report.toString());
     }
 
@@ -1005,8 +1086,13 @@ public class MusicBrainzCrawler {
 
         Checkpoint(Path directory, Queue<CrawlItem> queue, Set<String> queued, Set<String> visited,
                    Set<String> internalEdges, Set<String> externalEdges, int pages) {
-            this.directory = directory; this.queue = queue; this.queued = queued; this.visited = visited;
-            this.internalEdges = internalEdges; this.externalEdges = externalEdges; this.pages = pages;
+            this.directory = directory;
+            this.queue = queue;
+            this.queued = queued;
+            this.visited = visited;
+            this.internalEdges = internalEdges;
+            this.externalEdges = externalEdges;
+            this.pages = pages;
         }
 
         private String storageId = "";
@@ -1039,12 +1125,13 @@ public class MusicBrainzCrawler {
                     .append('\t').append(now.get(i).depth()).append('\n');
                 for (String url : visited) if (!previousVisited.contains(url))
                     delta.append("VISITED\t").append(encoded(url)).append('\n');
-                appendSet(delta, "INTERNAL", internalEdges); appendSet(delta, "EXTERNAL", externalEdges);
+                appendSet(delta, "INTERNAL", internalEdges);
+                appendSet(delta, "EXTERNAL", externalEdges);
                 Files.createDirectories(journalDirectory());
                 atomicText(journalFile(sequence + 1), delta.toString());
                 sequence++;
             }
-            // Small manifest is the commit point. Orphan deltas beyond its sequence are ignored.
+             
             String manifest = snapshot.lines().filter(line -> !line.startsWith("QUEUE\t")
                 && !line.startsWith("QUEUED\t") && !line.startsWith("VISITED\t")
                 && !line.startsWith("INTERNAL\t") && !line.startsWith("EXTERNAL\t") && !line.startsWith("ORIGIN\t"))
@@ -1058,13 +1145,17 @@ public class MusicBrainzCrawler {
             for (String seed : SEEDS) manifest += "SEED\t" + encoded(seed) + "\n";
             atomicText(directory.resolve("checkpoint.tsv"), manifest);
             if (!journalInitialized) atomicText(directory.getParent().resolve("latest_checkpoint.tsv"), directory.getFileName() + "\n");
-            previousQueue = new ArrayList<>(queue); previousVisited = new HashSet<>(visited);
+            previousQueue = new ArrayList<>(queue);
+            previousVisited = new HashSet<>(visited);
             previousOrigins = new HashSet<>(origins.keySet());
-            journalInitialized = true; this.state = state;
+            journalInitialized = true;
+            this.state = state;
         }
 
-        private Path baseFile() { return directory.resolve("checkpoint-base" + (storageId.isEmpty() ? "" : "-" + storageId) + ".tsv"); }
-        private Path journalDirectory() { return directory.resolve("checkpoint-journal" + (storageId.isEmpty() ? "" : "-" + storageId)); }
+        private Path baseFile() { return directory.resolve("checkpoint-base" + (storageId.isEmpty() ? "" : "-" + storageId) + ".tsv");
+        }
+        private Path journalDirectory() { return directory.resolve("checkpoint-journal" + (storageId.isEmpty() ? "" : "-" + storageId));
+        }
         private Path journalFile(int index) {
             return journalDirectory().resolve(String.format("%08d.tsv", index));
         }
@@ -1080,7 +1171,7 @@ public class MusicBrainzCrawler {
                     text.append("OUTPUT\t").append(name).append('\t').append(channel.size()).append('\n');
                 }
             }
-            // Flush page bytes before publishing a checkpoint referencing them.
+             
             if (pages > 0) try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(
                     directory.resolve("html").resolve(String.format("%04d.html", pages)), StandardOpenOption.WRITE)) {
                 channel.force(true);
@@ -1089,8 +1180,10 @@ public class MusicBrainzCrawler {
                 .append('\t').append(item.depth()).append('\n');
             if (!journalInitialized) {
                 for (var entry : origins.entrySet()) text.append("ORIGIN\t").append(encoded(entry.getKey())).append('\t').append(encoded(entry.getValue())).append('\n');
-                appendSet(text, "QUEUED", queued); appendSet(text, "VISITED", visited);
-                appendSet(text, "INTERNAL", internalEdges); appendSet(text, "EXTERNAL", externalEdges);
+                appendSet(text, "QUEUED", queued);
+                appendSet(text, "VISITED", visited);
+                appendSet(text, "INTERNAL", internalEdges);
+                appendSet(text, "EXTERNAL", externalEdges);
             }
             return text.toString();
         }
@@ -1103,15 +1196,18 @@ public class MusicBrainzCrawler {
             List<String> manifest = Files.readAllLines(directory.resolve("checkpoint.tsv"), StandardCharsets.UTF_8);
             if (!manifest.isEmpty() && manifest.get(0).equals("VERSION\t1")) return readSnapshot(directory, manifest);
             if (manifest.isEmpty() || !(manifest.get(0).equals("VERSION\t2") || manifest.get(0).equals("VERSION\t3") || manifest.get(0).equals("VERSION\t4") || manifest.get(0).equals("VERSION\t5") || manifest.get(0).equals("VERSION\t6") || manifest.get(0).equals("VERSION\t7"))) throw new IOException("Unknown checkpoint version");
-            int committed = -1; String storage = "";
+            int committed = -1;
+            String storage = "";
             List<String> metadata = new ArrayList<>();
             for (String line : manifest) {
                 if (line.startsWith("STORAGE\t")) {
                     storage = line.substring(8);
                     if (!storage.matches("[0-9a-f]{32}")) throw new IOException("Invalid checkpoint storage ID");
                 } else if (line.startsWith("SEQUENCE\t")) {
-                    try { committed = Integer.parseInt(line.substring(9)); }
-                    catch (RuntimeException e) { throw new IOException("Invalid journal sequence", e); }
+                    try { committed = Integer.parseInt(line.substring(9));
+                    }
+                    catch (RuntimeException e) { throw new IOException("Invalid journal sequence", e);
+                    }
                 } else if (!line.startsWith("ARTIST_LINKS\t") && !line.startsWith("PAGINATION\t") && !line.startsWith("SETTINGS\t") && !line.startsWith("SEED\t") && !line.startsWith("BREADTH\t")) metadata.add(line.replaceFirst("^VERSION\\t[234567]$", "VERSION\t1"));
             }
             if (committed < 0 || committed > (long) MAX_REQUESTS + MAX_FRONTIER + MAX_PAGES + 100)
@@ -1127,16 +1223,20 @@ public class MusicBrainzCrawler {
                     int removed = Integer.parseInt(lines.get(0).substring(7));
                     if (removed < 0 || removed > result.queue.size()) throw new IOException("Invalid journal queue removal");
                     for (int n = 0; n < removed; n++) result.queue.remove();
-                    result.internalEdges.clear(); result.externalEdges.clear();
+                    result.internalEdges.clear();
+                    result.externalEdges.clear();
                     for (int n = 1; n < lines.size(); n++) {
                         String[] f = lines.get(n).split("\t", -1);
                         switch (f[0]) {
                             case "QUEUE" -> {
-                                String url = decoded(f[1]); int depth = Integer.parseInt(f[2]);
+                                String url = decoded(f[1]);
+                                int depth = Integer.parseInt(f[2]);
                                 if (!isRelevantEntityUrl(url) || depth < 0 || depth > MAX_DEPTH) throw new IOException("Invalid journal URL");
                                 result.queue.add(new CrawlItem(url, depth));
                             }
-                            case "REMOVE_URL" -> { String url = decoded(f[1]); if (!result.queue.removeIf(item -> item.url().equals(url))) throw new IOException("Missing removed URL"); }
+                            case "REMOVE_URL" -> { String url = decoded(f[1]);
+                            if (!result.queue.removeIf(item -> item.url().equals(url))) throw new IOException("Missing removed URL");
+                            }
                             case "ORIGIN" -> result.origins.put(decoded(f[1]), decoded(f[2]));
                             case "VISITED" -> result.visited.add(decoded(f[1]));
                             case "INTERNAL" -> result.internalEdges.add(decoded(f[1]));
@@ -1145,16 +1245,22 @@ public class MusicBrainzCrawler {
                         }
                     }
                 }
-            } catch (RuntimeException e) { throw new IOException("Invalid recovery journal; originals preserved", e); }
-            result.queued.clear(); result.queued.addAll(result.visited);
+            } catch (RuntimeException e) { throw new IOException("Invalid recovery journal; originals preserved", e);
+            }
+            result.queued.clear();
+            result.queued.addAll(result.visited);
             for (CrawlItem item : result.queue) {
                 if (!result.queued.add(item.url())) throw new IOException("Duplicate/visited queue item in journal");
             }
-            result.pages = meta.pages; result.state = meta.state;
-            result.sizes.clear(); result.sizes.putAll(meta.sizes);
-            result.sequence = committed; result.journalInitialized = true;
+            result.pages = meta.pages;
+            result.state = meta.state;
+            result.sizes.clear();
+            result.sizes.putAll(meta.sizes);
+            result.sequence = committed;
+            result.journalInitialized = true;
             result.previousOrigins = new HashSet<>(result.origins.keySet());
-            result.previousQueue = new ArrayList<>(result.queue); result.previousVisited = new HashSet<>(result.visited);
+            result.previousQueue = new ArrayList<>(result.queue);
+            result.previousVisited = new HashSet<>(result.visited);
             return result;
         }
 
@@ -1179,7 +1285,8 @@ public class MusicBrainzCrawler {
                             result.sizes.put(f[1], size);
                         }
                         case "QUEUE" -> {
-                            String url = decoded(f[1]); int depth = Integer.parseInt(f[2]);
+                            String url = decoded(f[1]);
+                            int depth = Integer.parseInt(f[2]);
                             if (!isRelevantEntityUrl(url) || depth < 0 || depth > MAX_DEPTH)
                                 throw new IllegalArgumentException("Invalid queued URL/depth");
                             result.queue.add(new CrawlItem(url, depth));
@@ -1197,11 +1304,12 @@ public class MusicBrainzCrawler {
                 for (CrawlItem item : result.queue) if (!result.queued.contains(item.url()) || result.visited.contains(item.url()))
                     throw new IllegalArgumentException("Inconsistent queue");
                 return result;
-            } catch (RuntimeException e) { throw new IOException("Invalid/incompatible checkpoint; originals preserved", e); }
+            } catch (RuntimeException e) { throw new IOException("Invalid/incompatible checkpoint; originals preserved", e);
+            }
         }
 
         void restoreOutputs() throws IOException {
-            // Validate everything before truncating anything.
+             
             for (String name : OUTPUT_FILES) if (Files.size(directory.resolve(name)) < sizes.get(name))
                 throw new IOException("Committed output is missing/truncated: " + name);
             for (int id = 1; id <= pages; id++) if (!Files.isRegularFile(
@@ -1209,9 +1317,10 @@ public class MusicBrainzCrawler {
                 throw new IOException("Committed HTML is missing: " + id);
             for (String name : OUTPUT_FILES) try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(
                     directory.resolve(name), StandardOpenOption.WRITE)) {
-                channel.truncate(sizes.get(name)); channel.force(true);
+                channel.truncate(sizes.get(name));
+                channel.force(true);
             }
-            // Remove only uncommitted numbered HTML files within this run's html directory.
+             
             try (var files = Files.list(directory.resolve("html"))) {
                 for (Path file : files.toList()) {
                     String name = file.getFileName().toString();
@@ -1310,7 +1419,7 @@ public class MusicBrainzCrawler {
         return browserTransport.download(url);
     }
 
-    /** Browser requests are intercepted so redirects, verification and budgets stay controlled. */
+     
     private static final class BrowserTransport implements AutoCloseable {
         private final com.microsoft.playwright.Playwright playwright;
         private final com.microsoft.playwright.Browser browser;
@@ -1337,8 +1446,8 @@ public class MusicBrainzCrawler {
                     boolean document = request.isNavigationRequest() && request.resourceType().equals("document")
                         && request.frame() == pageFrame();
                     boolean verification = "/__meb_verify".equals(path) && request.method().equals("POST");
-                    // No images, ads, third-party calls, XHR, or background scripts.
-                    // Inline scripts in the normal document still run in Chromium.
+                     
+                     
                     if (!(document && (request.method().equals("GET") || verification))
                         || !isInternal(request.url())
                         || (!verification && !isRelevantEntityUrl(request.url()))
@@ -1379,9 +1488,9 @@ public class MusicBrainzCrawler {
                                     stopReason = "Unsafe or unsupported redirect refused";
                                     route.abort(); return;
                                 }
-                                // Browser-native HTTP redirects may skip Playwright routing.
-                                // Turn the redirect into a document navigation so the next GET
-                                // is intercepted, checked and paced like every other request.
+                                 
+                                 
+                                 
                                 String escaped = target.replace("&", "&amp;").replace("\"", "&quot;")
                                     .replace("<", "&lt;").replace(">", "&gt;");
                                 route.fulfill(new com.microsoft.playwright.Route.FulfillOptions()
@@ -1407,13 +1516,18 @@ public class MusicBrainzCrawler {
                 page = context.newPage();
                 page.onDialog(dialog -> dialog.dismiss());
                 context.onPage(extra -> { if (extra != page) extra.close(); });
-            } catch (RuntimeException e) { playwright.close(); throw e; }
+            } catch (RuntimeException e) { playwright.close();
+            throw e;
+            }
         }
 
-        private com.microsoft.playwright.Frame pageFrame() { return page == null ? null : page.mainFrame(); }
+        private com.microsoft.playwright.Frame pageFrame() { return page == null ? null : page.mainFrame();
+        }
 
         PageResponse download(String url) throws IOException, StopCrawlException {
-            stopReason = null; lastStatus = 0; lastContentType = "";
+            stopReason = null;
+            lastStatus = 0;
+            lastContentType = "";
             try {
                 page.navigate(url, new com.microsoft.playwright.Page.NavigateOptions()
                     .setWaitUntil(com.microsoft.playwright.options.WaitUntilState.DOMCONTENTLOADED)
@@ -1421,8 +1535,8 @@ public class MusicBrainzCrawler {
                 if (stopReason == null && lastStatus >= 400 && lastStatus < 500)
                     throw new IOException("HTTP " + lastStatus);
                 try {
-                    // A verification POST can trigger a new navigation after initial DOMContentLoaded.
-                    // Wait for the actual entity document, not a transient DOM during the redirect.
+                     
+                     
                     page.waitForFunction("() => document.readyState !== 'loading' && "
                         + "/MusicBrainz/i.test(document.title) && "
                         + "!/verifying|just a moment|access denied/i.test(document.title)",
@@ -1454,10 +1568,13 @@ public class MusicBrainzCrawler {
         }
 
         public void close() {
-            try { context.close(); }
+            try { context.close();
+            }
             finally {
-                try { browser.close(); }
-                finally { playwright.close(); }
+                try { browser.close();
+                }
+                finally { playwright.close();
+                }
             }
         }
     }
@@ -1519,7 +1636,7 @@ public class MusicBrainzCrawler {
         }
     }
 
-    /** REGEX-only link extraction: comments, scripts and styles are removed, then every anchor href is read. */
+     
     private static final Pattern INERT_HTML = Pattern.compile("(?is)<!--.*?-->|<script\\b.*?</script\\s*>|<style\\b.*?</style\\s*>");
     private static final Pattern ANCHOR_HREF = Pattern.compile(
         "(?is)<a\\b[^>]*?\\bhref\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'>]+))");
@@ -1836,7 +1953,8 @@ public class MusicBrainzCrawler {
                         || (decoded >= '0' && decoded <= '9') || "-._~".indexOf(decoded) >= 0)
                         result.append((char) decoded);
                     else result.append(String.format(java.util.Locale.ROOT, "%%%02X", decoded));
-                    i += 3; continue;
+                    i += 3;
+                    continue;
                 }
             }
             int codepoint = value.codePointAt(i);
@@ -1863,7 +1981,7 @@ public class MusicBrainzCrawler {
             int bestMatch = -1;
             boolean directives = false;
             String token = "schoolalbumcrawler";
-            // Sentinel flushes the last group, including groups with empty rules.
+             
             for (String original : (robotsText.replaceFirst("^\uFEFF", "") + "\nUser-agent: __end__\nDisallow:").split("\\R")) {
                 String line = stripComment(original).trim();
                 int colon = line.indexOf(':');
@@ -1875,12 +1993,16 @@ public class MusicBrainzCrawler {
                         int match = agents.stream().mapToInt(agent -> agent.equals(token) ? token.length()
                             : agent.equals("*") ? 0 : -1).max().orElse(-1);
                         if (match >= 0 && match >= bestMatch) {
-                            if (match > bestMatch) { selected.clear(); delay = MIN_DELAY_MS; }
+                            if (match > bestMatch) { selected.clear();
+                            delay = MIN_DELAY_MS;
+                            }
                             selected.addAll(groupRules);
                             delay = Math.max(delay, groupDelay);
                             bestMatch = match;
                         }
-                        agents.clear(); groupRules.clear(); groupDelay = MIN_DELAY_MS;
+                        agents.clear();
+                        groupRules.clear();
+                        groupDelay = MIN_DELAY_MS;
                         directives = false;
                     }
                     agents.add(value.toLowerCase(java.util.Locale.ROOT));

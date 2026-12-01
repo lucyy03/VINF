@@ -2,7 +2,7 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 
-/** Offline evaluation against human-supplied binary relevance judgements (TSV). */
+ 
 public class SearchEvaluation {
     public static void main(String[] args) throws Exception {
         if (args.length < 4 || args.length > 6) throw new IllegalArgumentException(
@@ -16,7 +16,8 @@ public class SearchEvaluation {
             || report.equals(Path.of(args[2]).toAbsolutePath().normalize())) throw new IOException("Report would overwrite an input");
         var index = MusicBrainzIndex.load(indexPath);
         var queries = MusicBrainzIndex.readTsv(Path.of(args[1]), "query_id", "query");
-        Map<String, Set<String>> relevant = new LinkedHashMap<>(); Set<String> urls = new HashSet<>();
+        Map<String, Set<String>> relevant = new LinkedHashMap<>();
+        Set<String> urls = new HashSet<>();
         for (var doc : index.documents) urls.add(doc.url());
         Set<String> queryIds = new HashSet<>();
         for (var q : queries) if (!queryIds.add(q.get("query_id")) || q.get("query_id").isBlank()
@@ -29,9 +30,11 @@ public class SearchEvaluation {
         for (var q : queries) for (var method : MusicBrainzIndex.Method.values()) {
             Set<String> gold = relevant.getOrDefault(q.get("query_id"), Set.of());
             var hits = index.search(q.get("query"), method, true, k, ranking);
-            int found = 0; double rr = 0;
+            int found = 0;
+            double rr = 0;
             for (int i = 0; i < hits.size(); i++) if (gold.contains(hits.get(i).document().url())) {
-                found++; if (rr == 0) rr = 1.0 / (i + 1);
+                found++;
+                if (rr == 0) rr = 1.0 / (i + 1);
             }
             out.append(q.get("query_id")).append('\t').append(method.name().toLowerCase(Locale.ROOT)).append('\t').append(k)
                 .append('\t').append(hits.size()).append('\t').append(gold.size()).append('\t').append(found).append('\t')
@@ -39,7 +42,8 @@ public class SearchEvaluation {
                 .append(gold.isEmpty() ? "" : (double) found / gold.size()).append('\t')
                 .append(gold.isEmpty() ? "" : rr).append('\t').append(ranking.name().toLowerCase(Locale.ROOT)).append('\n');
         }
-        Files.createDirectories(report.getParent()); Files.writeString(report, out);
+        Files.createDirectories(report.getParent());
+        Files.writeString(report, out);
         System.out.println("Evaluation: " + queries.size() + " queries, both methods; " + report);
     }
 }

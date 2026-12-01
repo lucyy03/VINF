@@ -1,6 +1,6 @@
 import org.apache.spark.SparkConf;
 
-/** Project defaults live in Java, not in a PowerShell invocation. */
+ 
 public final class MusicBrainzSparkSettings {
     public static final int PARTITIONS = 32;
     public static final String MASTER = "local[6]";

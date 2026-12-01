@@ -27,3 +27,20 @@ full-results/**/runner.lock
 
 # Osobné finálne dokumenty (iba lokálne)
 /ODOVZDANIE-2-FINAL.md
+
+# Lokálne poznámky, konzultácie a pomocné archívy
+/CONSULTATION-*.md
+/CONSULTATION-*.txt
+/WIKI-REPORT-*.md
+/WIKI-KONZULTACIA-*.md
+/REPORT-*.md
+/PRESENTATION-*.md
+/SECOND-SUBMISSION.md
+/ROZSIRENIE-FINAL.md
+/FULL-PROJECT.md
+/LUCENE-README.md
+/commands.md
+/full-results/**/CONSULTATION-*.md
+/full-results/**/prior-*.md
+/full-results/**/SECOND-SUBMISSION.md
+/musicbrainz-final*.zip

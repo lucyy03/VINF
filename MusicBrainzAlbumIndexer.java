@@ -2,13 +2,15 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
 
-/** One searchable document per fetched release group; editions retain their provenance. */
+ 
 final class MusicBrainzAlbumIndexer {
     static MusicBrainzIndex build(Path input, Path pages, Path output) throws IOException {
-        input = input.toRealPath(); output = output.toAbsolutePath().normalize();
+        input = input.toRealPath();
+        output = output.toAbsolutePath().normalize();
         if (output.startsWith(input)) throw new IOException("Index must be outside extraction input");
         Files.createDirectories(output);
-        try (var files = Files.list(output)) { if (files.findAny().isPresent()) throw new IOException("Use an empty index directory"); }
+        try (var files = Files.list(output)) { if (files.findAny().isPresent()) throw new IOException("Use an empty index directory");
+        }
         MusicBrainzIndexer.atomicText(output.resolve("manifest.tsv"), "key\tvalue\nversion\t1\nstate\tBUILDING\n");
         var pageIndex = MusicBrainzIndex.load(pages);
         Map<String, MusicBrainzIndex.Document> docs = new LinkedHashMap<>();
@@ -55,11 +57,16 @@ final class MusicBrainzAlbumIndexer {
         StringBuilder omitted = new StringBuilder("release_url\treason\n");
         for (var doc : pageIndex.documents) {
             if (!doc.type().equals("release-group")) continue;
-            Set<String> text = new LinkedHashSet<>(); text.add(doc.text()); Set<String> formats = new LinkedHashSet<>(); int count = 0;
+            Set<String> text = new LinkedHashSet<>();
+            text.add(doc.text());
+            Set<String> formats = new LinkedHashSet<>();
+            int count = 0;
             String date = consistentDate(firstDates.getOrDefault(doc.url(), Set.of()));
             if (!date.isEmpty()) text.add(date);
             for (var edition : groupedEditions.getOrDefault(doc.url(), List.of())) {
-                text.add(edition.text()); if (!edition.format().isBlank()) formats.add(edition.format()); count++;
+                text.add(edition.text());
+                if (!edition.format().isBlank()) formats.add(edition.format());
+                count++;
                 editions.append(doc.url()).append('\t').append(edition.pageId()).append('\t').append(edition.url()).append('\t')
                     .append(MusicBrainzIndex.cell(edition.name())).append('\t').append(MusicBrainzIndex.cell(edition.format())).append('\n');
             }

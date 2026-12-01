@@ -8,12 +8,12 @@ import org.apache.spark.api.java.JavaSparkContext;
 import org.apache.spark.sql.*;
 import org.apache.spark.sql.types.*;
 
-/**
- * Wikipedia dump reader built only from REGEX: no XML parser and no spark-xml.
- * WikiPageInputFormat cuts the bz2 stream into raw {@code <page>...</page>} records,
- * the envelope (id, title, ns, redirect, text) is read with java.util.regex and the
- * wikitext attributes are then extracted by Spark Column regexes in WikiColumns.
- */
+ 
+
+
+
+
+
 public final class WikiDumpReader {
     private static final Pattern REVISION = Pattern.compile("<revision\\b");
     private static final Pattern ID = Pattern.compile("<id>\\s*(\\d+)\\s*</id>");
@@ -22,14 +22,14 @@ public final class WikiDumpReader {
     private static final Pattern REDIRECT = Pattern.compile("(?is)<redirect\\b[^>]*\\btitle=\"([^\"]*)\"");
     private static final Pattern TEXT = Pattern.compile("(?s)<text\\b[^>]*>(.*?)</text\\s*>|<text\\b[^>]*/>");
 
-    /** Spark schema of the envelope; raw_text is still XML-escaped (decoded later, only for candidates). */
+     
     static StructType schema() {
         return new StructType().add("id", DataTypes.LongType, false).add("title", DataTypes.StringType, false)
             .add("ns", DataTypes.LongType, false).add("redirect_title", DataTypes.StringType, true)
             .add("has_revision", DataTypes.BooleanType, false).add("raw_text", DataTypes.StringType, false);
     }
 
-    /** One raw page record to an envelope row; null for non-article namespaces. Malformed records throw. */
+     
     static Row envelope(String page) {
         Matcher revision = REVISION.matcher(page);
         int split = revision.find() ? revision.start() : page.length();

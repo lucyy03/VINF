@@ -18,11 +18,16 @@ public class MusicBrainzSearch {
         String query = null, match = "all", similar = null;
         MusicBrainzIndex.Method method = MusicBrainzIndex.Method.CLASSIC;
         MusicBrainzIndex.Ranking ranking = MusicBrainzIndex.Ranking.ALBUM_FIELDS;
-        boolean compare = false; int top = 10;
+        boolean compare = false;
+        int top = 10;
         for (int i = 0; i < args.length; i++) {
             String key = args[i];
-            if (key.equals("--compare")) { compare = true; continue; }
-            if (key.equals("--query")) { query = String.join(" ", java.util.Arrays.copyOfRange(args, i + 1, args.length)); break; }
+            if (key.equals("--compare")) { compare = true;
+            continue;
+            }
+            if (key.equals("--query")) { query = String.join(" ", java.util.Arrays.copyOfRange(args, i + 1, args.length));
+            break;
+            }
             if (++i >= args.length) throw new IllegalArgumentException("Missing value for " + key);
             switch (key) {
                 case "--index" -> directory = Path.of(args[i]);
@@ -84,7 +89,8 @@ public class MusicBrainzSearch {
         if (save != null) {
             Path target = save.toAbsolutePath().normalize();
             if (target.startsWith(directory.toAbsolutePath().normalize())) throw new IOException("Save results outside the index");
-            Files.createDirectories(target.getParent()); Files.writeString(target, result, StandardCharsets.UTF_8);
+            Files.createDirectories(target.getParent());
+            Files.writeString(target, result, StandardCharsets.UTF_8);
         }
         System.out.print(result);
     }

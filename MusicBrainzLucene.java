@@ -13,7 +13,7 @@ import org.apache.lucene.search.similarities.BM25Similarity;
 import org.apache.lucene.store.*;
 import org.apache.lucene.util.Version;
 
-/** Direct Java Lucene backend. No Python, subprocess or Docker required. */
+ 
 public final class MusicBrainzLucene implements AutoCloseable {
     final Directory directory;
     final DirectoryReader reader;
@@ -24,14 +24,20 @@ public final class MusicBrainzLucene implements AutoCloseable {
     public MusicBrainzLucene(Path path) throws IOException {
         if (!Files.isRegularFile(path.resolve("COMPLETE"))) throw new IOException("Lucene index is not COMPLETE");
         directory = FSDirectory.open(path);
-        try { reader = DirectoryReader.open(directory); } catch (IOException | RuntimeException e) { directory.close(); throw e; }
-        searcher = new IndexSearcher(reader); searcher.setSimilarity(new BM25Similarity(1.2f, .75f));
+        try { reader = DirectoryReader.open(directory);
+        } catch (IOException | RuntimeException e) { directory.close();
+        throw e;
+        }
+        searcher = new IndexSearcher(reader);
+        searcher.setSimilarity(new BM25Similarity(1.2f, .75f));
         Map<String,Analyzer> exact = new HashMap<>();
         for (String key : MusicBrainzLuceneData.EXACT) exact.put(key, new KeywordAnalyzer());
         analyzer = new PerFieldAnalyzerWrapper(new StandardAnalyzer(), exact);
     }
-    static void build(Path source, Path target) throws IOException { build(source, target, false); }
-    static void build(Path source, Path target, boolean includeWiki) throws IOException { build(source,target,includeWiki,null); }
+    static void build(Path source, Path target) throws IOException { build(source, target, false);
+    }
+    static void build(Path source, Path target, boolean includeWiki) throws IOException { build(source,target,includeWiki,null);
+    }
     static void build(Path source, Path target, boolean includeWiki, Path inferred) throws IOException {
         var before = new ArrayList<>(MusicBrainzLuceneData.fingerprint(source));
         if (includeWiki) before.addAll(MusicBrainzLuceneData.fingerprintWiki(source));
@@ -53,7 +59,9 @@ public final class MusicBrainzLucene implements AutoCloseable {
                     for (String key : MusicBrainzLuceneData.TEXT) if (!entity.values(key).isEmpty())
                         doc.add(new TextField(key, String.join(" ; ", entity.values(key)), Field.Store.YES));
                     for (String value : entity.values("year")) {
-                        int year = Integer.parseInt(value); doc.add(new IntPoint("year", year)); doc.add(new StoredField("year", year));
+                        int year = Integer.parseInt(value);
+                        doc.add(new IntPoint("year", year));
+                        doc.add(new StoredField("year", year));
                     }
                     String base = entity.aggregate(false);
                     doc.add(new TextField("base_text", base, Field.Store.NO));
@@ -77,7 +85,8 @@ public final class MusicBrainzLucene implements AutoCloseable {
                             doc.add(new TextField("all_text", String.join(" ", row.values()), Field.Store.NO));
                             try { writer.addDocument(doc); wikiCount[0]++; } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
                         });
-                    } catch (java.io.UncheckedIOException e) { throw e.getCause(); }
+                    } catch (java.io.UncheckedIOException e) { throw e.getCause();
+                    }
                 }
                 var after = new ArrayList<>(MusicBrainzLuceneData.fingerprint(source));
                 if (includeWiki) after.addAll(MusicBrainzLuceneData.fingerprintWiki(source));
@@ -88,7 +97,8 @@ public final class MusicBrainzLucene implements AutoCloseable {
             }
         }
         MusicBrainzLuceneData.tsv(target.resolve("inputs.tsv"), List.of("path","sha256"), before);
-        Set<String> wikiIds = new HashSet<>(); for (var e : docs) wikiIds.addAll(e.values("wiki_id"));
+        Set<String> wikiIds = new HashSet<>();
+        for (var e : docs) wikiIds.addAll(e.values("wiki_id"));
         MusicBrainzLuceneData.tsv(target.resolve("statistics.tsv"), List.of("metric","value"), List.of(
             List.of("documents",docs.size() + wikiCount[0]), List.of("musicbrainz_documents",docs.size()), List.of("standalone_wiki_documents",wikiCount[0]), List.of("include_wiki",includeWiki), List.of("lucene_version",Version.LATEST.toString()), List.of("backend","java-lucene"),
             List.of("schema_version","2"),List.of("artist_similarity","MoreLikeThis genre features; BM25; artist-only; seed excluded"),
@@ -125,9 +135,11 @@ public final class MusicBrainzLucene implements AutoCloseable {
     }
     Result search(Query query, int top) throws IOException {
         if (top < 1) throw new IllegalArgumentException("top must be positive");
-        long start = System.nanoTime(); TopDocs found = searcher.search(query, top);
+        long start = System.nanoTime();
+        TopDocs found = searcher.search(query, top);
         double ms = (System.nanoTime() - start)/1e6;
-        List<Hit> hits = new ArrayList<>(); var stored = searcher.storedFields();
+        List<Hit> hits = new ArrayList<>();
+        var stored = searcher.storedFields();
         for (var hit : found.scoreDocs) {
             Document d = stored.document(hit.doc);
             hits.add(new Hit(hits.size()+1,hit.score,d.get("source_url"),value(d,"name"),value(d,"artist_credit"),
@@ -135,15 +147,23 @@ public final class MusicBrainzLucene implements AutoCloseable {
         }
         return new Result(hits,ms,query.toString());
     }
-    static String value(Document doc, String key) { return Objects.toString(doc.get(key), ""); }
-    @Override public void close() throws IOException { try { reader.close(); } finally { try { directory.close(); } finally { analyzer.close(); } } }
+    static String value(Document doc, String key) { return Objects.toString(doc.get(key), "");
+    }
+    @Override public void close() throws IOException { try { reader.close();
+    } finally { try { directory.close();
+    } finally { analyzer.close();
+    } } }
     static Map<String,String> options(String[] args, int offset) {
         Map<String,String> result = new LinkedHashMap<>();
         Set<String> flags = Set.of("--syntax","--phrase","--include-wiki","--details");
         for (int i = offset; i < args.length; i++) {
             String key = args[i];
-            if (flags.contains(key)) { result.put(key,"true"); continue; }
-            if (key.equals("--query")) { result.put(key,String.join(" ",Arrays.copyOfRange(args,i+1,args.length))); break; }
+            if (flags.contains(key)) { result.put(key,"true");
+            continue;
+            }
+            if (key.equals("--query")) { result.put(key,String.join(" ",Arrays.copyOfRange(args,i+1,args.length)));
+            break;
+            }
             if (!Set.of("--spark","--index","--top","--match","--field","--year-from","--year-to","--save",
                 "--inferred","--scope","--queries","--qrels","--output","--legacy-index","--report","--results","--similar","--type").contains(key) || ++i >= args.length)
                 throw new IllegalArgumentException("Unknown option or missing value: " + key);
@@ -157,10 +177,12 @@ public final class MusicBrainzLucene implements AutoCloseable {
     }
     public static void main(String[] args) throws Exception {
         if (args.length == 0) throw new IllegalArgumentException("build --spark DIR --index NEW_DIR | search --index DIR [options] --query text");
-        var opts = options(args,1); Path path = Path.of(required(opts,"--index"));
+        var opts = options(args,1);
+        Path path = Path.of(required(opts,"--index"));
         if (args[0].equals("build")) {
             if (!Set.of("--spark","--index","--include-wiki","--inferred").containsAll(opts.keySet())) throw new IllegalArgumentException("Build accepts only --spark and --index");
-            build(Path.of(required(opts,"--spark")), path, opts.containsKey("--include-wiki"), opts.containsKey("--inferred") ? Path.of(opts.get("--inferred")) : null); return;
+            build(Path.of(required(opts,"--spark")), path, opts.containsKey("--include-wiki"), opts.containsKey("--inferred") ? Path.of(opts.get("--inferred")) : null);
+            return;
         }
         if (!args[0].equals("search")) throw new IllegalArgumentException("Unknown command: " + args[0]);
         if (!Set.of("--index","--query","--top","--match","--field","--syntax","--phrase","--year-from","--year-to","--save","--similar","--type","--details","--scope").containsAll(opts.keySet()))

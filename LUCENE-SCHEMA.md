@@ -4,9 +4,8 @@ Technické zdroje: [Lucene 9.12](https://lucene.apache.org/core/9_12_0/),
 [Spark Column regex API](https://spark.apache.org/docs/3.5.8/api/java/org/apache/spark/sql/functions.html),
 
 [MapReduce paper](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/).
-Prednáška „Problém spracovania veľkého množstva dát“: MapReduce (slajdy 13–14),
+Prednáška „Problém spracovania veľkého množstva dát“: MapReduce,
 Spark Core/SQL/RDD a transformácie/actions (86–91). Princípy sú aplikované v pipeline;
-historické benchmarky z prednášky sa nevydávajú za naše merania.
 
 | Pole/polia | Lucene typ | Dôvod a využitie |
 |---|---|---|
@@ -50,3 +49,4 @@ wiki_summary 0.35, wiki_categories 0.2. Meno je dôležitejšie než náhodná z
 v dlhom texte. Váhy sú transparentná ručná voľba, nie naučené optimum.
 Špecializované atribúty možno dopytovať cez --field alebo field syntax.
 
+(OLD INDEX)

@@ -65,7 +65,7 @@ try {
         $crawl = 'file:///tmp/musicbrainz-crawl'
         Write-Output "Staging source: $CrawlDirectory; archive: $relativeArchive"
     }
-    # Spark master/parallelism/serializer/timezone/resources are defined in Java.
+    
     $fullArguments = @()
     if ($FullDumpManifest) { $fullArguments = @('default','columns',(In-Container $FullDumpManifest)) }
     $application = In-Container $ApplicationJar

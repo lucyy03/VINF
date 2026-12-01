@@ -1,7 +1,7 @@
 import java.nio.file.*;
 import java.util.*;
 
-/** Existing TF-IDF implementation, fed the same Spark entities as Java Lucene. */
+ 
 public class LegacySparkComparison {
     public static void main(String[] args) throws Exception {
         if (args.length != 3) throw new IllegalArgumentException("baseline.tsv queries.tsv output.tsv");
@@ -12,7 +12,7 @@ public class LegacySparkComparison {
         StringBuilder out = new StringBuilder("query_id\tmethod\trank\tscore\tsource_url\tsearch_ms\n");
         for (var r : MusicBrainzIndex.readTsv(Path.of(args[1]), "query_id", "query")) {
             for (var method : MusicBrainzIndex.Method.values()) {
-                // Warm up separately; no JVM/index loading in the measured interval.
+                 
                 index.search(r.get("query"), method, true, 10, MusicBrainzIndex.Ranking.COSINE);
                 double[] times = new double[5];
                 java.util.List<MusicBrainzIndex.Hit> hits = java.util.List.of();

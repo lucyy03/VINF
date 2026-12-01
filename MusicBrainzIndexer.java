@@ -28,7 +28,7 @@ public class MusicBrainzIndexer {
             if (lock == null) throw new IOException("Another index build is running");
             Path output = Files.createTempDirectory(root, input.getParent().getFileName() + "_");
             MusicBrainzIndex index = args.length == 2 ? build(input, output) : buildAlbums(input, output);
-            // Publish only after a complete generation has been independently loaded/validated.
+             
             MusicBrainzIndex.load(output);
             atomicText(root.resolve("latest-index.tsv"), output.getFileName() + "\n");
             System.out.println("Index built: " + index.documents.size() + " documents; " + index.postings.size() + " terms.");
@@ -37,10 +37,12 @@ public class MusicBrainzIndexer {
     }
 
     static MusicBrainzIndex build(Path input, Path output) throws IOException {
-        input = input.toRealPath(); output = output.toAbsolutePath().normalize();
+        input = input.toRealPath();
+        output = output.toAbsolutePath().normalize();
         if (output.startsWith(input)) throw new IOException("Index must be outside the extracted input directory");
         Files.createDirectories(output);
-        try (var files = Files.list(output)) { if (files.findAny().isPresent()) throw new IOException("Use a new empty index directory"); }
+        try (var files = Files.list(output)) { if (files.findAny().isPresent()) throw new IOException("Use a new empty index directory");
+        }
         atomicText(output.resolve("manifest.tsv"), "key\tvalue\nversion\t1\nstate\tBUILDING\n");
         Map<String, String> hashes = new LinkedHashMap<>();
         for (String file : List.of("entities.tsv", "release_events.tsv", "extraction_audit.tsv")) hashes.put(file, sha256(input.resolve(file)));
@@ -48,7 +50,8 @@ public class MusicBrainzIndexer {
         required.addAll(List.of("page_id", "source_url", "entity_type", "mbid"));
         var entities = MusicBrainzIndex.readTsv(input.resolve("entities.tsv"), required.toArray(String[]::new));
         var audit = MusicBrainzIndex.readTsv(input.resolve("extraction_audit.tsv"), "page_id", "source_url", "result", "detail");
-        Map<String, Map<String, String>> audited = new HashMap<>(); int warnings = 0;
+        Map<String, Map<String, String>> audited = new HashMap<>();
+        int warnings = 0;
         for (var row : audit) {
             if (row.get("result").equals("PAGINATION")) {
                 if (MusicBrainzUrls.page(row.get("source_url")) <= 1) throw new IOException("Invalid pagination audit");
@@ -85,7 +88,8 @@ public class MusicBrainzIndexer {
             if (!row.get("entity_type").equals("release") && countries.containsKey(url)) throw new IOException("Release event attached to another entity type");
             List<String> parts = new ArrayList<>();
             for (String field : TEXT_FIELDS) parts.add(row.get(field));
-            parts.addAll(countries.getOrDefault(url, Set.of())); parts.addAll(dates.getOrDefault(url, Set.of()));
+            parts.addAll(countries.getOrDefault(url, Set.of()));
+            parts.addAll(dates.getOrDefault(url, Set.of()));
             parts.addAll(additional.getOrDefault(url, Set.of()));
             index.add(row.get("page_id"), url, row.get("entity_type"), row.get("name"), row.get("artist_credit"), row.get("format"),
                 String.join(" ", parts).strip());
@@ -106,13 +110,15 @@ public class MusicBrainzIndexer {
         long postingCount = 0;
         try (var terms = Files.newBufferedWriter(output.resolve("terms.tsv"), StandardCharsets.UTF_8);
              var postings = Files.newBufferedWriter(output.resolve("postings.tsv"), StandardCharsets.UTF_8)) {
-            terms.write("term\tdf\tidf_classic\tidf_smooth\n"); postings.write("term\tdoc_id\ttf\n");
+            terms.write("term\tdf\tidf_classic\tidf_smooth\n");
+            postings.write("term\tdoc_id\ttf\n");
             for (var entry : index.postings.entrySet()) {
                 int df = entry.getValue().size();
                 terms.write(entry.getKey() + "\t" + df + "\t" + MusicBrainzIndex.idf(MusicBrainzIndex.Method.CLASSIC, index.documents.size(), df)
                     + "\t" + MusicBrainzIndex.idf(MusicBrainzIndex.Method.SMOOTH, index.documents.size(), df) + "\n");
                 for (var posting : entry.getValue().entrySet()) {
-                    postings.write(entry.getKey() + "\t" + posting.getKey() + "\t" + posting.getValue() + "\n"); postingCount++;
+                    postings.write(entry.getKey() + "\t" + posting.getKey() + "\t" + posting.getValue() + "\n");
+                    postingCount++;
                 }
             }
         }
@@ -134,16 +140,18 @@ public class MusicBrainzIndexer {
         return MusicBrainzAlbumIndexer.build(input, pageOutput, output);
     }
 
-    // Optional tables keep old extractor outputs usable. Join strictly by source URL + page ID.
+     
     private static void readAdditional(Path input, String file, List<String> textFields, boolean releaseOnly,
             Map<String, Map<String, String>> parents, Map<String, String> hashes,
             Map<String, Set<String>> additional) throws IOException {
         Path path = input.resolve(file);
         if (!Files.exists(path)) return;
         hashes.put(file, sha256(path));
-        List<String> required = new ArrayList<>(List.of("page_id", "source_url")); required.addAll(textFields);
+        List<String> required = new ArrayList<>(List.of("page_id", "source_url"));
+        required.addAll(textFields);
         for (var row : MusicBrainzIndex.readTsv(path, required.toArray(String[]::new))) {
-            String url = row.get("source_url"); var parent = parents.get(url);
+            String url = row.get("source_url");
+            var parent = parents.get(url);
             if (parent == null || !parent.get("page_id").equals(row.get("page_id")))
                 throw new IOException("Orphan/mismatched supplemental row in " + file);
             if (releaseOnly && !parent.get("entity_type").equals("release"))
@@ -159,11 +167,13 @@ public class MusicBrainzIndexer {
         try {
             var digest = java.security.MessageDigest.getInstance("SHA-256");
             try (var stream = Files.newInputStream(file)) {
-                byte[] bytes = new byte[8192]; int n;
+                byte[] bytes = new byte[8192];
+                int n;
                 while ((n = stream.read(bytes)) >= 0) digest.update(bytes, 0, n);
             }
             return java.util.HexFormat.of().formatHex(digest.digest());
-        } catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+        } catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e);
+        }
     }
     static void atomicText(Path target, String text) throws IOException {
         Path temporary = target.resolveSibling(target.getFileName() + ".tmp");
@@ -173,8 +183,10 @@ public class MusicBrainzIndexer {
             return;
         } catch (java.nio.file.AccessDeniedException e) {
             if (i >= 5) throw e;
-            try { Thread.sleep(50); } catch (InterruptedException interrupted) {
-                Thread.currentThread().interrupt(); throw new java.io.InterruptedIOException("Index publication interrupted");
+            try { Thread.sleep(50);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw new java.io.InterruptedIOException("Index publication interrupted");
             }
         }
     }

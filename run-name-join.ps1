@@ -1,4 +1,4 @@
-﻿param([Parameter(Mandatory=$true)][string]$SparkOutput, [Parameter(Mandatory=$true)][string]$OutputName)
+param([Parameter(Mandatory=$true)][string]$SparkOutput, [Parameter(Mandatory=$true)][string]$OutputName)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 if ($OutputName -notmatch '^[A-Za-z0-9_.-]+$' -or $OutputName -in '.', '..') { throw 'OutputName must be a simple directory name' }

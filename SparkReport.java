@@ -1,7 +1,7 @@
 import java.nio.file.*;
 import java.util.*;
 
-/** Java formatter for completed Spark results, not a content extractor. */
+ 
 public class SparkReport {
     public static void main(String[] args)throws Exception {
         if(args.length<2||args.length>3)throw new IllegalArgumentException("<completed-spark-directory> <new-report.md> [--synthetic]");
@@ -17,14 +17,20 @@ public class SparkReport {
         out.append("\nPríklady pripojených kanonických wiki stránok:\n\n| MusicBrainz URL | Wiki ID | Titul | Žánre | Pôvod |\n|---|---|---|---|---|\n");
         Set<String> seen=new HashSet<>();
         for(Path file:MusicBrainzLuceneData.parts(source,"joined_evidence"))try(var reader=Files.newBufferedReader(file)) {
-            String line;while((line=reader.readLine())!=null&&seen.size()<10) {
-                String[] cells=line.split("\t",-1);if(cells.length<14)throw new IllegalArgumentException("Malformed joined evidence");
-                if(seen.add(cells[3])){out.append("| ");for(int i:new int[]{0,3,4,6,7})out.append(cells[i].replace("|","/")).append(" | ");out.append('\n');}
+            String line;
+            while((line=reader.readLine())!=null&&seen.size()<10) {
+                String[] cells=line.split("\t",-1);
+                if(cells.length<14)throw new IllegalArgumentException("Malformed joined evidence");
+                if(seen.add(cells[3])){out.append("| ");
+                for(int i:new int[]{0,3,4,6,7})out.append(cells[i].replace("|","/")).append(" | ");
+                out.append('\n');
+                }
             }
             if(seen.size()>=10)break;
         }
         out.append("\nPresné nastavenia: `spark-config.tsv`. Vstupné súbory: `wiki_inputs.tsv`. Schémy: `schemas.tsv`. Nepripojené odkazy: `unresolved_links`. Žánrová MapReduce štatistika: `wiki_genre_counts`.\n");
-        Files.createDirectories(target.toAbsolutePath().getParent());Files.writeString(target,out,StandardOpenOption.CREATE_NEW);
+        Files.createDirectories(target.toAbsolutePath().getParent());
+        Files.writeString(target,out,StandardOpenOption.CREATE_NEW);
         System.out.println("Created "+target);
     }
 }

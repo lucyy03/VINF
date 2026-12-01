@@ -1,7 +1,8 @@
 import java.nio.file.*;
 import java.util.*;
 public class DetailsChecks {
-    static void check(boolean value,String message) { if(!value) throw new AssertionError(message); }
+    static void check(boolean value,String message) { if(!value) throw new AssertionError(message);
+    }
     public static void main(String[] args) throws Exception {
         Path run=Path.of("crawler-output/2026-10-10_23-08-15_7424884074887970765");
         List<String> rows=Files.readAllLines(run.resolve("pages.tsv"));
@@ -24,7 +25,9 @@ public class DetailsChecks {
         var missing=MusicBrainzDetailsExtractor.extract("release","<span class='current-rating'>3.85</span>");
         check(missing.fields().get("rating").isEmpty(),"Never treat a track rating outside sidebar as album rating");
         var metadata = new HashMap<String,String[]>();
-        for (String line : rows.subList(1, rows.size())) { var values=line.split("\t"); metadata.put(values[0],values); }
+        for (String line : rows.subList(1, rows.size())) { var values=line.split("\t");
+        metadata.put(values[0],values);
+        }
         int checked=0;
         for (var expected : MusicBrainzIndex.readTsv(Path.of("test-fixtures/details-golden-20.tsv"), "page_id", "source_url", "track_count", "first_position", "first_name", "first_duration", "labels", "catalogs", "rating")) {
             var values=metadata.get(expected.get("page_id"));

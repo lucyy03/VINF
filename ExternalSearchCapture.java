@@ -6,11 +6,12 @@ import java.util.regex.*;
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.*;
 
-/** Captures real public search pages; never substitutes a different engine for Google. */
 public class ExternalSearchCapture {
-    static String plain(String text){return MusicBrainzRegexExtractor.decode(text.replaceAll("(?s)<[^>]*>"," ")).replaceAll("\\s+"," ").strip();}
+    static String plain(String text){return MusicBrainzRegexExtractor.decode(text.replaceAll("(?s)<[^>]*>"," ")).replaceAll("\\s+"," ").strip();
+    }
     static List<List<String>> extract(String engine,String html) {
-        List<List<String>> rows=new ArrayList<>();Set<String> seen=new HashSet<>();
+        List<List<String>> rows=new ArrayList<>();
+        Set<String> seen=new HashSet<>();
         String regex=engine.equals("musicbrainz")?"(?is)<a\\b[^>]*href=\"(/release-group/[0-9a-f-]{36})\"[^>]*>(.*?)</a>"
             :"(?is)<a\\b[^>]*href=\"([^\"]+)\"[^>]*>(?:(?!</a>).)*?<h3\\b[^>]*>(.*?)</h3>(?:(?!</a>).)*?</a>";
         var match=Pattern.compile(regex).matcher(html);
@@ -28,19 +29,25 @@ public class ExternalSearchCapture {
     }
     public static void main(String[] args)throws Exception {
         if(args.length!=1)throw new IllegalArgumentException("<new-output-directory>");
-        Path out=Path.of(args[0]);Files.createDirectories(out.toAbsolutePath().getParent());Files.createDirectory(out);Files.createDirectory(out.resolve("raw"));
+        Path out=Path.of(args[0]);
+        Files.createDirectories(out.toAbsolutePath().getParent());
+        Files.createDirectory(out);
+        Files.createDirectory(out.resolve("raw"));
         var questions=MusicBrainzIndex.readTsv(Path.of("test-fixtures/external-queries.tsv"),"query_id","query","expected_url");
         List<List<?>> results=new ArrayList<>(),status=new ArrayList<>();
         Map<String,String> environment=new HashMap<>(System.getenv());
         environment.put("PLAYWRIGHT_BROWSERS_PATH",Path.of(".playwright-browsers").toAbsolutePath().toString());
         try(Playwright playwright=Playwright.create(new Playwright.CreateOptions().setEnv(environment));Browser browser=playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true))) {
             try(BrowserContext context=browser.newContext(new Browser.NewContextOptions().setLocale("en-GB"))) {
-                Page page=context.newPage();page.setDefaultTimeout(15000);
+                Page page=context.newPage();
+                page.setDefaultTimeout(15000);
                 for(var q:questions)for(String engine:List.of("google","musicbrainz")) {
                     String encoded=URLEncoder.encode(q.get("query"),java.nio.charset.StandardCharsets.UTF_8);
                     String search=engine.equals("google")?"https://www.google.com/search?hl=en&gl=sk&pws=0&q="+encoded
                         :"https://musicbrainz.org/search?type=release_group&method=indexed&query="+encoded;
-                    String state="OK",detail="";List<List<String>> hits=List.of();String captured=Instant.now().toString();
+                    String state="OK",detail="";
+                    List<List<String>> hits=List.of();
+                    String captured=Instant.now().toString();
                     try {
                         page.navigate(search,new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED).setTimeout(45000));
                         if(engine.equals("google")&&page.title().contains("Before you continue")) {
@@ -49,15 +56,21 @@ public class ExternalSearchCapture {
                             page.waitForLoadState(LoadState.DOMCONTENTLOADED);
                         }
                         page.waitForTimeout(1500);
-                        String html=page.content();Files.writeString(out.resolve("raw/"+q.get("query_id")+"-"+engine+".html"),html);
+                        String html=page.content();
+                        Files.writeString(out.resolve("raw/"+q.get("query_id")+"-"+engine+".html"),html);
                         if(html.toLowerCase(Locale.ROOT).contains("unusual traffic")||page.url().contains("/sorry/"))state="CAPTCHA_MANUAL_REQUIRED";
                         else {
                             hits=extract(engine,html);
-                            if(hits.isEmpty()){state="MANUAL_REQUIRED";detail="No verifiable result rows extracted; page title: "+page.title();}
+                            if(hits.isEmpty()){state="MANUAL_REQUIRED";
+                            detail="No verifiable result rows extracted; page title: "+page.title();
+                            }
                         }
                         detail=detail+" final_url="+page.url();
-                    } catch(Exception e){state="MANUAL_REQUIRED";detail=e.getClass().getSimpleName()+": "+e.getMessage();}
-                    int rank=0;for(var hit:hits)results.add(List.of(q.get("query_id"),q.get("query"),engine,++rank,hit.get(0),hit.get(1),captured,search,"automated-browser"));
+                    } catch(Exception e){state="MANUAL_REQUIRED";
+                    detail=e.getClass().getSimpleName()+": "+e.getMessage();
+                    }
+                    int rank=0;
+                    for(var hit:hits)results.add(List.of(q.get("query_id"),q.get("query"),engine,++rank,hit.get(0),hit.get(1),captured,search,"automated-browser"));
                     status.add(List.of(q.get("query_id"),engine,state,captured,search,detail));
                     MusicBrainzLuceneData.tsv(out.resolve("results.tsv"),List.of("query_id","query","engine","rank","url","title","captured_at_utc","search_url","capture_method"),results);
                     MusicBrainzLuceneData.tsv(out.resolve("status.tsv"),List.of("query_id","engine","status","captured_at_utc","search_url","detail"),status);

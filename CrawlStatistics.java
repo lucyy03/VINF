@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Offline inventory of one crawl. No browser, HTTP requests or database. */
+ 
 public class CrawlStatistics {
     private static final Pattern ENTITY = Pattern.compile(
         "^/(artist|release|release-group)/[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}/?$");
@@ -62,7 +62,9 @@ public class CrawlStatistics {
             }
             Set<String> issues = new java.util.LinkedHashSet<>();
             boolean duplicateUrl = !urls.add(row[1]);
-            if (duplicateUrl) { increment(metrics, "duplicate_url_records", 1); issues.add("DUPLICATE_URL"); }
+            if (duplicateUrl) { increment(metrics, "duplicate_url_records", 1);
+            issues.add("DUPLICATE_URL");
+            }
             String type = entityType(row[1]);
             if (type.isEmpty()) issues.add("OUT_OF_SCOPE_URL");
             if (!row[3].matches("2[0-9]{2}") || !row[4].toLowerCase(java.util.Locale.ROOT)
@@ -73,12 +75,14 @@ public class CrawlStatistics {
             if (!file.startsWith(run.resolve("html")) || !file.getFileName().toString().endsWith(".html")) {
                 issues.add("INVALID_HTML_PATH");
             } else if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
-                increment(metrics, "missing_html_records", 1); issues.add("MISSING_HTML");
+                increment(metrics, "missing_html_records", 1);
+                issues.add("MISSING_HTML");
             } else if (!file.toRealPath().startsWith(run.resolve("html").toRealPath())) {
                 issues.add("INVALID_HTML_PATH");
             } else {
                 if (!references.add(file)) {
-                    increment(metrics, "duplicate_html_records", 1); issues.add("DUPLICATE_HTML");
+                    increment(metrics, "duplicate_html_records", 1);
+                    issues.add("DUPLICATE_HTML");
                 }
                 bytes = Files.size(file);
                 String html = Files.readString(file, StandardCharsets.UTF_8);
@@ -88,7 +92,9 @@ public class CrawlStatistics {
                 boolean challenge = lowerTitle.contains("verifying your browser") || lowerTitle.contains("just a moment")
                     || lowerTitle.contains("access denied") || lowerTitle.contains("making sure you're not a bot")
                     || lowerTitle.contains("verify you are human");
-                if (challenge) { increment(metrics, "challenge_records", 1); issues.add("CHALLENGE"); }
+                if (challenge) { increment(metrics, "challenge_records", 1);
+                issues.add("CHALLENGE");
+                }
                 else if (bytes == 0 || !lowerTitle.contains("musicbrainz")
                     || !Pattern.compile("(?is)<html\\b").matcher(html).find()
                     || !Pattern.compile("(?is)</html\\s*>").matcher(html).find()) issues.add("UNEXPECTED_OR_INCOMPLETE_HTML");
@@ -108,7 +114,8 @@ public class CrawlStatistics {
                 long bytes = Files.size(file);
                 increment(metrics, "all_files_bytes", bytes);
                 if (file.startsWith(run.resolve("html")) && file.getFileName().toString().endsWith(".html")) {
-                    increment(metrics, "html_files_on_disk", 1); increment(metrics, "html_bytes", bytes);
+                    increment(metrics, "html_files_on_disk", 1);
+                    increment(metrics, "html_bytes", bytes);
                     if (!references.contains(file)) increment(metrics, "unreferenced_html_files", 1);
                 }
             }
@@ -136,12 +143,14 @@ public class CrawlStatistics {
                 || MusicBrainzUrls.canonical(url).isEmpty() || uri.getFragment() != null) return "";
             var matcher = ENTITY.matcher(uri.getPath());
             return matcher.matches() ? matcher.group(1) : "";
-        } catch (RuntimeException e) { return ""; }
+        } catch (RuntimeException e) { return "";
+        }
     }
 
     private static void increment(Map<String, Long> metrics, String key, long amount) {
         metrics.put(key, metrics.getOrDefault(key, 0L) + amount);
     }
 
-    private static String clean(String value) { return value.replaceAll("[\\t\\r\\n]", " "); }
+    private static String clean(String value) { return value.replaceAll("[\\t\\r\\n]", " ");
+    }
 }

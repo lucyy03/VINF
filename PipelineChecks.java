@@ -1,9 +1,10 @@
 import java.nio.file.*;
 import java.util.*;
 
-/** Entire saved-pages -> extraction -> album index pipeline, including navigation pages. */
+ 
 public class PipelineChecks {
-    static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
+    static void check(boolean value, String message) { if (!value) throw new AssertionError(message);
+    }
     public static void main(String[] args) throws Exception {
         Files.createDirectories(Path.of("target"));
         Path work = Files.createTempDirectory(Path.of("target"), "pipeline-check-");
@@ -11,12 +12,14 @@ public class PipelineChecks {
         Path source = Path.of("crawler-output/2026-10-10_23-08-15_7424884074887970765");
         String artist = "https://musicbrainz.org/artist/a74b1b7f-71a5-4011-9441-d0b5e4122711";
         var all = MusicBrainzIndex.readTsv(source.resolve("pages.tsv"), "url", "html_file");
-        var group = all.get(0); var edition = all.get(8);
+        var group = all.get(0);
+        var edition = all.get(8);
         var artistRow = all.stream().filter(r -> r.get("url").equals(artist)).findFirst().orElseThrow();
         List<Map<String,String>> selected = List.of(artistRow, group, edition, artistRow);
         StringBuilder meta = new StringBuilder("id\turl\tdepth\tstatus\tcontent_type\thtml_file\n");
         for (int i=0;i<selected.size();i++) {
-            String name = "html/"+(i+1)+".html"; var row=selected.get(i);
+            String name = "html/"+(i+1)+".html";
+            var row=selected.get(i);
             Files.copy(source.resolve(row.get("html_file")), run.resolve(name));
             meta.append(i+1).append('\t').append(row.get("url")).append(i==3?"?page=2":"")
                 .append("\t0\t200\ttext/html\t").append(name).append('\n');
@@ -28,7 +31,8 @@ public class PipelineChecks {
         check(Files.readString(extracted.resolve("extraction_audit.tsv")).contains("PAGINATION"),"Navigation audited separately");
         var stats=CrawlStatistics.writeReport(run,work.resolve("stats"));
         check(stats.get("unique_entities")==3 && stats.get("pagination_documents")==1,"Separate page/entity statistics");
-        Path output=work.resolve("index");var index=MusicBrainzIndexer.buildAlbums(extracted,output);
+        Path output=work.resolve("index");
+        var index=MusicBrainzIndexer.buildAlbums(extracted,output);
         check(index.documents.size()==1,"One album from four source pages");
         check(index.search("Radiohead Airbag Parlophone",MusicBrainzIndex.Method.SMOOTH,true,5).size()==1,"Joined edition fields searchable");
         var albums=MusicBrainzIndex.readTsv(output.resolve("albums.tsv"),"first_release_date","date_basis","editions");

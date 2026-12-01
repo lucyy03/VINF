@@ -3,9 +3,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/** Small hand-computed retrieval checks and on-disk build/load checks. */
+ 
 public class IndexChecks {
-    private static void check(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
+    private static void check(boolean condition, String message) { if (!condition) throw new AssertionError(message);
+    }
     private static void close(double expected, double actual, String message) {
         check(Double.isFinite(actual) && Math.abs(expected - actual) < 1e-12, message + ": " + expected + " vs " + actual);
     }
@@ -34,7 +35,8 @@ public class IndexChecks {
         check(MusicBrainzIndex.tokenize("ＣＤ café ８-bit").equals(List.of("cd", "café", "8", "bit")), "Shared Unicode tokenizer");
         check(index.search("!!!", MusicBrainzIndex.Method.CLASSIC, true, 10).isEmpty(), "Empty token query");
         MusicBrainzIndex ties = new MusicBrainzIndex();
-        ties.add("1", "a", "artist", "A", "", "", "same"); ties.add("2", "b", "artist", "B", "", "", "same");
+        ties.add("1", "a", "artist", "A", "", "", "same");
+        ties.add("2", "b", "artist", "B", "", "", "same");
         var tied = ties.search("same", MusicBrainzIndex.Method.CLASSIC, true, 10);
         check(tied.size() == 2 && tied.get(0).document().id() == 1, "Deterministic tie order and nonzero common-term IDF");
         albumRankingChecks();
@@ -87,11 +89,15 @@ public class IndexChecks {
         }
         artists.add("7", "empty", "artist", "Empty", "", "", "");
         for (String query : List.of("Missing", "Empty")) {
-            try { MusicBrainzSimilarity.search(artists, query, MusicBrainzIndex.Method.CLASSIC, 10); throw new AssertionError("Invalid seed accepted"); }
+            try { MusicBrainzSimilarity.search(artists, query, MusicBrainzIndex.Method.CLASSIC, 10);
+            throw new AssertionError("Invalid seed accepted");
+            }
             catch (IllegalArgumentException expected) { }
         }
         artists.add("8", "duplicate", "artist", "Alpha", "", "", "rock");
-        try { MusicBrainzSimilarity.search(artists, "Alpha", MusicBrainzIndex.Method.CLASSIC, 10); throw new AssertionError("Ambiguous seed accepted"); }
+        try { MusicBrainzSimilarity.search(artists, "Alpha", MusicBrainzIndex.Method.CLASSIC, 10);
+        throw new AssertionError("Ambiguous seed accepted");
+        }
         catch (IllegalArgumentException expected) { }
     }
     private static void diskChecks() throws Exception {
@@ -134,20 +140,30 @@ public class IndexChecks {
         check(MusicBrainzIndex.load(work.resolve("expanded")).postings.equals(expanded.postings), "Supplemental index round trip");
         check(Files.readString(work.resolve("expanded/manifest.tsv")).contains("input_sha256_tracks.tsv"), "Supplemental input hashes");
         Files.writeString(input.resolve("tracks.tsv"), trackRows.replace("1\t", "99\t"));
-        try { MusicBrainzIndexer.build(input, work.resolve("orphan")); throw new AssertionError("Wrong parent page accepted"); }
+        try { MusicBrainzIndexer.build(input, work.resolve("orphan"));
+        throw new AssertionError("Wrong parent page accepted");
+        }
         catch (java.io.IOException expected) { }
         Files.writeString(input.resolve("tracks.tsv"), trackRows);
-        try { MusicBrainzIndexer.build(input, output); throw new AssertionError("Existing generation overwritten"); }
+        try { MusicBrainzIndexer.build(input, output);
+        throw new AssertionError("Existing generation overwritten");
+        }
         catch (java.io.IOException expected) { }
         String terms = Files.readString(output.resolve("terms.tsv"));
         Files.writeString(output.resolve("terms.tsv"), terms.replaceFirst("\\t[0-9]+\\t", "\t999\t"));
-        try { MusicBrainzIndex.load(output); throw new AssertionError("Corrupt DF accepted"); }
+        try { MusicBrainzIndex.load(output);
+        throw new AssertionError("Corrupt DF accepted");
+        }
         catch (java.io.IOException expected) { }
         Files.writeString(input.resolve("extraction_audit.tsv"), audit.toString().replaceFirst("OK", "ERROR"));
         Path failed = work.resolve("failed-index");
-        try { MusicBrainzIndexer.build(input, failed); throw new AssertionError("Extraction errors accepted"); }
+        try { MusicBrainzIndexer.build(input, failed);
+        throw new AssertionError("Extraction errors accepted");
+        }
         catch (java.io.IOException expected) { }
-        try { MusicBrainzIndex.load(failed); throw new AssertionError("Incomplete index accepted"); }
+        try { MusicBrainzIndex.load(failed);
+        throw new AssertionError("Incomplete index accepted");
+        }
         catch (java.io.IOException expected) { }
     }
 }
